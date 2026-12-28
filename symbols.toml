@@ -1,0 +1,8 @@
+# Wipeout 3 Special Edition: symbol map (psxrecomp/docs/SYMBOLS.md).
+
+[[func]]
+pc = 0x80162474
+name = "BootEntry"
+emit = false
+status = "guessed"
+note = "SYSTEM.CNF / EXE entry PC (probe seed)"

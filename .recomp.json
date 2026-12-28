@@ -1,0 +1,12 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Wipeout 3 Special Edition",
+  "system": "PS1",
+  "type": "recomp",
+  "toolchain": "psxrecomp",
+  "status": "exploring",
+  "original": {
+    "region": "Europe",
+    "serial": "SCES-02845"
+  }
+}
