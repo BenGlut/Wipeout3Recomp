@@ -2,6 +2,7 @@ Wipeout 3 Special Edition (Europe, SCES-02845) as a native program, built on you
 played it on macOS, no person yet.
 
 - Races at the speed of the European disc, with the music of the disc.
+- HD textures made from your own disc: **MODS → HD Textures (from your disc)** in the launcher, off by default.
 - Settings and saves on a memory card file.
 - English, French, German, Spanish and Italian, as on the disc.
 
@@ -16,8 +17,9 @@ code, picture, sound or BIOS of Sony is in it.
 | Kit set up from a disc | yes, on a Mac mini M6 | not tested | not tested |
 | 13 races on the first track, one after the other for 32 minutes, full speed, no sound gap | yes | not tested | not tested |
 | Settings saved, then found again after a restart | yes | not tested | not tested |
+| HD textures made by the launcher, menus in five languages and a race | yes | not tested | not tested |
 
-Not tested: the other tracks, time trial, challenge and tournament, two players, the four other languages beyond the menu, a real
+Not tested: the other tracks, time trial, challenge and tournament, two players, races in the four other languages, a real
 controller.
 Tell us what you see: open an issue with your system and the place in the game.
 

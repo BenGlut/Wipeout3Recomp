@@ -41,6 +41,10 @@ id = "computer"
 text = "A program of its own, not an emulator, with the music read from your own disc"
 
 [[adds]]
+id = "hd"
+text = "HD textures made on your computer from your disc; turned on in the launcher"
+
+[[adds]]
 id = "disc"
 text = "The free OpenBIOS is in the kit: no BIOS file to look for"
 
@@ -85,7 +89,15 @@ area = "Memory card: settings saved, then loaded after a restart"
 state = "Works, played by a script on macOS"
 
 [[status]]
-area = "Other tracks and modes, two players, the other languages"
+area = "HD textures"
+state = "Works on macOS: made by the launcher, about 9 draws in 10 of a race in HD; menu lettering stays as on the disc"
+
+[[status]]
+area = "Menus in French, German, Spanish and Italian"
+state = "Opened by a script on macOS; no race played in these languages"
+
+[[status]]
+area = "Other tracks and modes, two players"
 state = "Not tested yet"
 
 [[status]]

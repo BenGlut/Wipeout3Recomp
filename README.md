@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>The anti-gravity racing game of the PlayStation, running as a native program on your computer.</b><br>
-  Full speed, the music of the disc, no BIOS to find. Built from <i>your own</i> disc.
+  HD textures made from <i>your own</i> disc, full speed, the music of the disc, no BIOS to find.
 </p>
 
 <p align="center">
@@ -61,6 +61,7 @@
 
 - [What it looks like](#what-it-looks-like)
 - [What works](#what-works)
+- [HD textures](#hd-textures)
 - [Play in four steps](#play-in-four-steps)
 - [Controls](#controls)
 - [Troubleshooting](#troubleshooting)
@@ -83,8 +84,9 @@
 | <img src="docs/readme/i-played.svg" width="24" height="24" alt=""> | **Races** | 13 single races on the first track, one after the other for 32 minutes, each finished. The other tracks and the other game modes are not tested yet |
 | <img src="docs/readme/i-speed.svg" width="24" height="24" alt=""> | **Speed** | The original speed of the European disc, measured during these 32 minutes |
 | <img src="docs/readme/start.svg" width="24" height="24" alt=""> | **Sound** | Music from the disc's own tracks, and the sounds of the race; no gap in the 32 minutes |
+| <img src="docs/readme/i-adds.svg" width="24" height="24" alt=""> | **HD textures** | Made from your disc and turned on in the launcher; about 9 draws in 10 of a race are in HD ([more](#hd-textures)) |
 | <img src="docs/readme/i-adds.svg" width="24" height="24" alt=""> | **Memory card** | Settings changed, saved, and found again after a restart |
-| <img src="docs/readme/i-region.svg" width="24" height="24" alt=""> | **Languages** | English was played. The four others are in the menu, not tested yet |
+| <img src="docs/readme/i-region.svg" width="24" height="24" alt=""> | **Languages** | English races were played; the menus were opened in all five languages |
 | <img src="docs/readme/i-systems.svg" width="24" height="24" alt=""> | **Two players** | The split screen is not tested yet |
 | <img src="docs/readme/i-disc.svg" width="24" height="24" alt=""> | **BIOS** | None to find: the free OpenBIOS is built in |
 
@@ -169,6 +171,25 @@ The buttons of the original pad, on the keyboard, with the game's own setting:
 The game's own **Options → Controller setup** changes what a button does. Every key can be changed in the launcher's
 **Controller** page.
 
+## HD textures
+
+The game can draw the pictures of its tracks, ships and menus 4 times larger. They are made on your computer, from your own disc:
+none is in the kit.
+
+1. In the launcher, open **MODS** and turn on **HD Textures (from your disc)**. It is off by default.
+2. Click **▶ PLAY**. The first time, wait for the progress bar: about two minutes on a Mac mini M4 that already has the AI
+   program, longer the first time on your computer. The pictures take about 200 MB of disk.
+
+Two passes make them. The first rounds the outlines. The second is an AI, [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN):
+the launcher downloads it once from its own page (about 50 MB) and runs it on your computer. It needs a graphics card with
+Vulkan or Metal; without one, the first pass is used alone. The AI program stays in the folder `mods/cache` of the game.
+
+Good to know:
+
+- In a race on the first track about 9 draws in 10 are in HD.
+- **The menus look almost as before.** Their large letters are built by the game while it starts and are drawn as on the disc, and
+  so are the small labels, which both passes made hard to read. So are a few small marks of the race display, and the films.
+
 ## Troubleshooting
 
 <details>
@@ -229,7 +250,8 @@ compiled for your computer. The launcher is [recomp-ui](https://github.com/Retro
 | Path | Contents |
 |---|---|
 | `game.toml`, `seeds/`, `aot/` | Configuration of the game, its functions, and the parts it unpacks while it runs |
-| `tools/` | Checks, the scripts that play the game, measures, the film |
+| `tools/` | Checks, the scripts that play the game, measures, the film; `tools/assets/` makes the HD pictures |
+| `mods/` | The HD switch of the launcher |
 | `packaging/`, `scripts/` | How the kits are made |
 | `docs/` | The pictures of this page |
 | `psxrecomp/`, `recomp-ui/` | Framework submodules |
@@ -238,6 +260,7 @@ compiled for your computer. The launcher is [recomp-ui](https://github.com/Retro
 ## Credits
 
 - **[psxrecomp and recomp-ui](https://github.com/RetroPortingToolKit)**: the recompiler, the runtime and the launcher.
+- **[Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN)** by Xintao Wang and others (BSD 3-Clause): the second pass of the HD textures.
 - **[OpenBIOS](https://github.com/grumpycoders/pcsx-redux/tree/main/src/mips/openbios)** of the PCSX-Redux project (MIT): the free PlayStation BIOS.
 
 ## License

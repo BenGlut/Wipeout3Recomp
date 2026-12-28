@@ -8,4 +8,6 @@ First version.
 
 - The game starts, shows its menus and runs races to the finish on macOS, with the music of the disc and the free OpenBIOS: no BIOS file to find.
 - The menus of the game, which are unpacked from the disc while it runs, are translated ahead of time.
+- HD textures (off by default): the launcher makes them from your disc, 4 times larger, with two passes (outlines, then Real-ESRGAN).
+  About 9 draws in 10 of a race are in HD. The fonts and small labels of the menus stay as on the disc.
 - A kit for macOS, Windows and Linux: the game is built on your computer from your own disc.

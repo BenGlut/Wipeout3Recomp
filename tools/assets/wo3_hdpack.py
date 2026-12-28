@@ -10,14 +10,15 @@ Files read by psxrecomp: Hashes.ini + wo3-texture-replacements/TTTTTTTT-*.png, T
   T-index.png     red = palette index: one picture follows every palette. Pass 1 only.
   T-PPPPPPPP.png  colours, for one palette (P = CRC-32 of the palette). It wins over T-index.
 
-What it reads: every TIM picture inside every .PB and .PBP archive of the disc (wo3_archive.py). Not yet compared with what the running game
-uploads: until it is, nothing says which of these pictures are drawn, or that some are not missing."""
+What it reads: every TIM picture inside every .PB and .PBP archive of the disc (wo3_archive.py) and inside the game's program. Counted in the
+running game (tools/run/route.py hd): the four fonts of the menus stay as on the disc, the game builds them while it starts."""
 import hashlib, os, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dualpass as d
 import wo3_archive as wo3
 from psxfile import Disc
-VERSION = 1      # raise it when the pictures change: the launcher then makes the pack again
+TINY = 11        # pictures this low stay as on the disc
+VERSION = 2      # raise it when the pictures change: the launcher then makes the pack again
 
 
 def track1(source):
@@ -32,12 +33,13 @@ def track1(source):
 
 def read(source, only, say):
     disc = Disc(track1(source))
-    files = [f for f in disc.files() if f[0].endswith(('.PB', '.PBP')) and (not only or any(f[0].endswith(o) for o in only.split(',')))]
+    files = [f for f in disc.files() if f[0].endswith(('.PB', '.PBP', 'SCES_028.45')) and (not only or any(f[0].endswith(o) for o in only.split(',')))]
     if not files:
         raise ValueError('this disc has no Wipeout 3 archive')
     arts, known, sheets, seen = [], {}, {}, set()
     for path, lba, size, _ in files:
-        for entry in wo3.entries(disc.read(lba, size)):
+        data = disc.read(lba, size)                  # the program holds a few pictures of its own, the rest are archives
+        for entry in [data] if path.endswith('SCES_028.45') else wo3.entries(data):
             key = hashlib.sha1(entry).digest()
             if key in seen:
                 continue
@@ -54,6 +56,8 @@ def read(source, only, say):
                         continue
                     px = tuple((byte >> shift) & 15 for byte in data for shift in (0, 4))
                     if not any(palette[v] for v in px):
+                        continue
+                    if h <= TINY:                    # labels of the menus, letters 6 dots high: both passes break them (seen in the game)
                         continue
                     k = w, h, px, palette
                     if k not in known:

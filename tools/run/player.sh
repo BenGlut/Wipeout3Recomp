@@ -2,7 +2,8 @@
 # player.sh <kit.zip> <new folder> <setup|play> [route mode]: what a new player does with the kit, in a hidden window and silent.
 #   setup  unzip the kit into an empty folder, open the program, click Check tools, then Generate & rebuild (SETUP_CLICKS="x,y x,y" to override;
 #          "none" = only a picture of the window) and wait until the built game opens by itself
-#   play   open the program the setup built, press PLAY, then run tools/run/route.py <route mode>
+#   play   open the program the setup built, press PLAY in its launcher, then run tools/run/route.py <route mode>. PSX_HIDDEN_WINDOW=1 hides the
+#          window and leaves the launcher in place: --hidden-window would skip it, and LNG_SCRIPT is then ignored without a word (rule C57).
 # The setup gets the PATH of a terminal (~/.local/bin, Homebrew) on top of a login shell's: where this machine keeps cmake and ninja.
 # Heavy. The new folder goes under remote/, which git and shared/remote.sh leave alone.
 source "$(dirname "$0")/env.sh"; Z="$1"; K="$2"; L="$W/logs/player"; mkdir -p "$L" logs/shots; CUE="$(ls "$W"/ISO/*.cue | head -1)"
@@ -39,9 +40,11 @@ setup)
   pkill -f "$K/build-release/"; exit 0 ;;
 play)
   K="$(cd "$K" && pwd)"; listening && { echo "port 4387 is in use"; exit 1; }
-  ( cd "$K/build-release" && PSX_DEBUG_SERVER=1 PSX_X_INPUT_INJECT_FULL=1 LNG_TEST_HIDDEN=1 LNG_SCRIPT="wait:60;shot:$L/launcher.png;play" \
-      exec ./$EXE --hidden-window --debug-port 4387 --disc "$CUE" --memcard-dir "$K/saves-player" ) > "$L/play.log" 2>&1 & R=$!
-  for _ in $(seq 240); do listening && break; kill -0 $R 2>/dev/null || break; sleep 0.5; done
+  ( cd "$K/build-release" && PSX_HIDDEN_WINDOW=1 PSX_DEBUG_SERVER=1 PSX_X_INPUT_INJECT_FULL=1 LNG_TEST_HIDDEN=1 LNG_SCRIPT="wait:60;shot:$L/launcher.png;play" \
+      exec ./$EXE --debug-port 4387 --disc "$CUE" --memcard-dir "$K/saves-player" ) > "$L/play.log" 2>&1 & R=$!
+  for _ in $(seq 1200); do listening && break; kill -0 $R 2>/dev/null || break; sleep 0.5; done
+  grep -q "Play requested through the normal button action" "$L/play.log" || { echo "FAILED: the game was not started by PLAY in the launcher"; grep "\[dbg\]" "$L/play.log" | tail -3; exit 1; }
+  echo "PLAY pressed in the launcher"
   CARD_DIR="$K/saves-player" "$PY" tools/run/route.py "${4:-race}"; c=$?
   grep -v 'overflow dropped' "$L/play.log" | tail -5 | cut -c1-300; exit $c ;;
 *) sed -n 2,6p "$0"; exit 2 ;;

@@ -102,7 +102,7 @@ def tim(blob, at):
     if at + 20 > len(blob) or blob[at:at + 4] != b'\x10\0\0\0':
         return None
     flags = struct.unpack_from('<I', blob, at + 4)[0]
-    if flags not in (0, 1, 2, 8, 9):
+    if flags & 0x7FFFFFFF not in (0, 1, 2, 8, 9):                # one billboard of the disc has bit 31 set
         return None
     k, rects = at + 8, []
     for _ in range(2 if flags & 8 else 1):

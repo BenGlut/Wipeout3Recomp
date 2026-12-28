@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""route.py <save|load|manual|race|soak|music|controls|capture>: the routes of Wipeout 3, waiting on the screen number in the memory. Pictures in logs/shots.
+"""route.py <save|load|manual|race|soak|music|controls|capture|hd|hdmiss|boot|lang-en|lang-fr|lang-de|lang-it|lang-es>: the routes of Wipeout 3, waiting on the screen number in the memory. Pictures in logs/shots.
 save: change one thing in the game, audio and video setups, then LOAD / SAVE.  load: after a restart, look at the three screens.
 race: single race, first league, class, track and team, then the pilot (pilot.py) until the race is over.
 soak: races one after the other for SOAK_MIN (30) minutes.
+hd: with GAME_HD=<pack> IR=4x (run.sh): menus, then a race; on each screen the engine's count of the draws made with a picture of the pack.
+hdmiss: as hd, on build-measure/: which uploads the textured draws of one picture read that have no picture in the pack.
+boot: from a fresh card, START and CROSS in turn, with a picture and the screen number before each press.
+lang-xx: from a fresh card, choose a language on the first start, then count as hd does on the menus in that language.
 manual: ask for the load by hand.  capture: copies of the memory during a race, in logs/ram."""
 import os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -11,6 +15,7 @@ from pilot import drive, position, restart
 
 SCREEN = 0x801757B0                     # the menu's screen number, found by comparing memory copies of five screens
 MAIN, CLASS, TRACK, OPTIONS, GAME, AUDIO, VIDEO = 3, 4, 5, 11, 12, 16, 17
+AUTOLOAD = 42                           # the first screen of the menus: the game reads the card, then asks for the language
 ITEM = {GAME: 0, 'controls': 1, AUDIO: 2, VIDEO: 3, 'loadsave': 6}      # lines of the options list; its cursor stays where it was
 
 
@@ -62,6 +67,21 @@ def to_grid():
     press('CROSS'); look('track')
     if screen() != TRACK: fail(f'not on the track screen: {screen()}')
     press('CROSS'); look('team'); press('CROSS'); look('loading', 100); look('grid', 900)
+
+
+def hd(): return call('hd_textures')
+
+
+def count(name, span=100):
+    """How many of the draws of this screen are made with a picture of the pack, and a picture of it."""
+    frames(100); a = hd(); frames(span); b = hd()
+    tell(name, a, b)
+
+
+def tell(name, a, b):
+    q, m, ap = (b[k] - a[k] for k in ('draw_queries', 'matched_draws', 'applied_draws'))
+    say(f'hd {name}: applied {ap} matched {m} of {q} draws', f'({100 * ap / q:.1f} %)' if q else '', b.get('diagnostic') or '')
+    if not call('screenshot_hires', path=f'{OUT}/hd-{name}.png').get('ok'): fail('no picture')
 
 
 def settings(tag):
@@ -145,6 +165,73 @@ elif mode == 'music':                                                # 6 s of a 
     put(1)
 elif mode == 'controls':                                             # the pad's setup screen: which button does what
     options(); open_item('controls', 'controls'); press('CROSS'); look('controls-inside', 300)
+elif mode == 'hd':                                                   # how much of what is drawn comes from the pack, screen after screen
+    main_menu(); say('pack', {k: hd().get(k) for k in ('active', 'replacements', 'replacement_count', 'backend', 'diagnostic')}); count('main')
+    for name in ('league', 'class', 'track', 'team'):
+        press('CROSS'); frames(100); count(name)
+    press('CROSS'); frames(900); count('grid'); racing = screen(); put(1, 'CROSS')
+    for i in range(1, 7):
+        drive(racing, screen, limit=12); put(1, 'CROSS'); count(f'race{i}', 25)
+    drive(racing, screen, laps=1); frames(200); count("results")
+elif mode == 'hdmiss':                                               # the draws that are not in HD: what do they read?
+    seen = {}
+    def upload(x, y):
+        if (x, y) not in seen: u = call('hd_uploads', x=x, y=y).get('uploads', []); seen[x, y] = u[0] if u else None
+        return seen[x, y]
+    def textured(entries):
+        """(vram x, y, depth) of a texel inside every textured shape of a picture's drawing commands."""
+        mode = 0
+        for e in entries:
+            op = int(e['op'], 16); w = [int(v, 16) for v in e['w']]
+            if op == 0xE1: mode = w[0]; continue
+            if 0x20 <= op < 0x40 and op & 4:
+                step = 3 if op & 0x10 else 2; n = 4 if op & 8 else 3
+                if len(w) < 2 + step * (n - 1) + 1: continue
+                uv = [w[2 + step * i] for i in range(n)]; tp = uv[1] >> 16
+                u = sum(t & 255 for t in uv[:3]) // 3; v = sum(t >> 8 & 255 for t in uv[:3]) // 3
+            elif 0x60 <= op < 0x80 and op & 4 and len(w) > 2:
+                tp = mode; u = (w[2] & 255) + 2; v = (w[2] >> 8 & 255) + 2
+            else: continue
+            depth = min(tp >> 7 & 3, 2)
+            yield (tp & 15) * 64 + u // (4, 2, 1)[depth], (tp >> 4 & 1) * 256 + v, depth
+    def miss(name):
+        seen.clear(); f = frame(); found = {}; total = bad = 0
+        for k in (3, 2):
+            r = call('gpu_frame_dump', frame=f - k, count=20000)
+            if not r.get('ok'): fail(f'no frame dump: {r}')
+            for x, y, depth in textured(r['entries']):
+                total += 1; u = upload(x, y)
+                if u and u['in_pack']: continue
+                bad += 1
+                key = ('nothing uploaded there', depth, x // 64 * 64, y // 256 * 256) if not u else (u['hash'], depth, u['w'], u['h'])
+                found.setdefault(key, [0, (x, y), u and u['rect']]); found[key][0] += 1
+        say(f'hdmiss {name}: {bad} of {total} textured shapes without a picture, {len(found)} blocks')
+        for key, (n, at_, rect) in sorted(found.items(), key=lambda t: -t[1][0])[:14]:
+            print('   ', n, 'x', key, 'e.g. at', at_, 'rect', rect, flush=True)
+        for key, (n, at_, rect) in found.items():                    # the words of the block itself, to find where it comes from
+            if not rect or key[0] == 'nothing uploaded there': continue
+            x0, y0 = rect[0], rect[1]; w, h = key[2], key[3]; data = bytearray()
+            for row in range(0, h, 64):
+                words = bytes.fromhex(call('vram_peek', x=x0, y=y0 + row, w=w, h=min(64, h - row))['hex'])
+                data += bytes(b for i in range(0, len(words), 2) for b in (words[i + 1], words[i]))      # little-endian, as sent
+            d = os.path.join(W, 'logs', 'hdm'); os.makedirs(d, exist_ok=True)
+            open(f'{d}/{key[0]}-{w}x{h}.bin', 'wb').write(data)
+        shot(f'miss-{name}')
+    main_menu(); miss('main'); press('CROSS'); frames(200); press('CROSS'); frames(200); miss('class')
+    press('CROSS'); frames(200); press('CROSS'); frames(200); press('CROSS'); frames(900); put(1, 'CROSS'); racing = screen()
+    drive(racing, screen, limit=15); put(1, 'CROSS'); miss('race')
+elif mode.startswith('lang-'):
+    lang = mode[5:]; moves = {'en': (), 'fr': ('UP',), 'de': ('UP', 'UP'), 'it': ('DOWN',), 'es': ('DOWN', 'DOWN')}[lang]
+    first = hd()
+    reach('autoload', lambda: screen() == AUTOLOAD, limit=240)
+    reach('language', lambda: screen() == 1, keys='SELECT', limit=120); frames(200)     # SELECT does nothing: it only waits
+    tell(f'{lang}-start', first, hd())
+    for key in moves: press(key, after=40)
+    count(f'{lang}-language'); press('CROSS'); main_menu(); count(f'{lang}-main')
+    for name in ('league', 'class', 'track', 'team'):
+        press('CROSS'); frames(100); count(f'{lang}-{name}')
+elif mode == 'boot':
+    for i in range(14): frames(400); say('boot', i, 'screen', screen()); shot(f'boot{i:02d}'); press('CROSS' if i % 2 else 'START')
 else:
     sys.exit(__doc__)
 report()

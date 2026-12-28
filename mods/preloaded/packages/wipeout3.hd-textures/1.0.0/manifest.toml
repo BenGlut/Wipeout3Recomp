@@ -1,0 +1,115 @@
+format_version = 14
+id = "wipeout3.hd-textures"
+version = "1.0.0"
+name = "HD Textures (from your disc)"
+author = "Wipeout3Recomp"
+description = "Makes the pictures of the game 4 times larger from your own disc, in two passes: a clean-up that rounds the outlines, then an AI that smooths them. The pack is made on this computer as soon as you turn it on (a few minutes, once). OpenGL only. The fonts of the menus stay as on the disc. No artwork is included."
+license = "PolyForm-Noncommercial-1.0.0"
+resolver = "declarative"
+save_compatibility = "shared"
+prepare = "wipeout3.hd-textures"
+
+[[target]]
+game_id = "SCES-02845"
+
+[[feature]]
+id = "hd-textures"
+name = "HD Textures (from your disc)"
+description = "Turn on: the pack is made once, with a progress bar. Then press Play. If you also turn on HD Texture Packs with a pack of your own, that pack comes first and this one fills in the rest."
+group = "Visual"
+default_enabled = false
+# Written by tools/assets/wo3_hdpack.py when the pack is ready.
+status_file = "mods/texture-packs/SCES-02845-dualpass/status.txt"
+
+[[option]]
+feature = "hd-textures"
+id = "ai"
+label = "Pass 2: AI (downloads Real-ESRGAN once, about 50 MB)"
+description = "Best result; needs a graphics card with Vulkan or Metal. Off, or when it cannot run: pass 1 only, ready in under a minute, nothing to download."
+type = "boolean"
+default = "true"
+
+[[option]]
+feature = "hd-textures"
+id = "gpu"
+label = "Graphics card for pass 2"
+description = "Automatic: the first card, then another one when that card fails. Choose a number when the result looks wrong or when pass 2 was left out: the pack is then made again on that card."
+type = "choice"
+default = "auto"
+
+[[option.choice]]
+value = "auto"
+label = "Automatic"
+
+[[option.choice]]
+value = "0"
+label = "Card 0"
+
+[[option.choice]]
+value = "1"
+label = "Card 1"
+
+[[option.choice]]
+value = "2"
+label = "Card 2"
+
+[[option.choice]]
+value = "3"
+label = "Card 3"
+
+# Not files to pick: they tell the preparation step what is chosen.
+[[resource]]
+feature = "hd-textures"
+id = "ai"
+label = "Pass 2"
+format = "file"
+required = false
+hidden = true
+input_only = true
+when = { ai = "true" }
+
+[[resource]]
+feature = "hd-textures"
+id = "gpu0"
+label = "Card 0"
+format = "file"
+required = false
+hidden = true
+input_only = true
+when = { gpu = "0" }
+
+[[resource]]
+feature = "hd-textures"
+id = "gpu1"
+label = "Card 1"
+format = "file"
+required = false
+hidden = true
+input_only = true
+when = { gpu = "1" }
+
+[[resource]]
+feature = "hd-textures"
+id = "gpu2"
+label = "Card 2"
+format = "file"
+required = false
+hidden = true
+input_only = true
+when = { gpu = "2" }
+
+[[resource]]
+feature = "hd-textures"
+id = "gpu3"
+label = "Card 3"
+format = "file"
+required = false
+hidden = true
+input_only = true
+when = { gpu = "3" }
+
+# Loads the finished pack. With "HD Texture Packs" on as well, the pack chosen
+# there comes first and this one fills in the textures it does not have.
+[[plugin]]
+feature = "hd-textures"
+id = "wipeout3.hd-textures"
