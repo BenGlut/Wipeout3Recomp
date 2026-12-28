@@ -6,7 +6,7 @@ year = 2000
 serial = "SCES-02845"
 region = "Europe (PAL)"
 languages = ["en", "fr", "de", "es", "it"]
-summary = "Wipeout 3 Special Edition, from your own disc."
+summary = "The anti-gravity racing game of the PlayStation, as a native program built from your own disc."
 saves = "saves` / `build-release/saves"
 after_build = ["Confirm BIOS and Disc", "PLAY"]
 
@@ -27,26 +27,50 @@ windows = []
 linux = ["cmake", "ninja", "python3 (3.11 or newer)", "gcc/g++ or clang"]
 
 [build]
-time = ""
+time = "under 2 minutes"
 memory = ""
-measured_on = ""
+measured_on = "Mac mini M6"
 
 [systems]
-macos = "not tested"
+macos = "played"
 windows = "not tested"
 linux = "not tested"
 
-[[status]]
-area = "Menus and a race"
-state = "Played by a script on a Mac mini (M4): language menu, title, menus, 13 races finished in 32 minutes from the macOS kit, at full speed with music and sounds"
+[[adds]]
+id = "computer"
+text = "A program of its own, not an emulator, with the music read from your own disc"
+
+[[adds]]
+id = "disc"
+text = "The free OpenBIOS is in the kit: no BIOS file to look for"
+
+[[controls]]
+pad = "D-pad"
+action = "Steer; move in the menus"
+
+[[controls]]
+pad = "Cross"
+action = "Thrust; choose in the menus"
+
+[[controls]]
+pad = "Triangle"
+action = "Go back in the menus"
 
 [[status]]
-area = "Memory card"
-state = "Saved, then loaded by the game after a restart"
+area = "Menus and single races on the first track"
+state = "Works, played by a script on macOS: 13 races finished in 32 minutes, at full speed, with no sound gap"
 
 [[status]]
-area = "Two players, the five languages"
+area = "Memory card: settings saved, then loaded after a restart"
+state = "Works, played by a script on macOS"
+
+[[status]]
+area = "Other tracks and modes, two players, the other languages"
+state = "Not tested yet"
+
+[[status]]
+area = "A real controller"
 state = "Not tested yet"
 
 [[known_issues]]
-text = "Not released yet."
+text = "So far the game has only been played by a script on macOS, not by a person."

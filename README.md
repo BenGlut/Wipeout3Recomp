@@ -1,40 +1,213 @@
 <p align="center"><img src="docs/logo.svg" width="480" alt="Wipeout 3 Recompiled"></p>
 
-# Wipeout 3 Special Edition Recompiled
+<h1 align="center">Wipeout 3 Special Edition Recompiled</h1>
 
-Wipeout 3 Special Edition for the PlayStation (Europe (PAL), disc SCES-02845), translated to native code for macOS, Windows and Linux with
-[psxrecomp](https://github.com/RetroPortingToolKit/psxrecomp). Built on your computer, from your own disc.
+<p align="center">
+  <b>The anti-gravity racing game of the PlayStation, running as a native program on your computer.</b><br>
+  Full speed, the music of the disc, no BIOS to find. Built from <i>your own</i> disc.
+</p>
 
-**Not released yet: there is nothing to download.** [NOTES.md](NOTES.md) says how the game works.
+<p align="center">
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/games/wipeout-3-special-edition/"><img src="docs/readme/site.svg" width="460" alt="Visit the game page: videos, features and install guide"></a>
+</p>
+
+<p align="center">
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/games/wipeout-3-special-edition/install/macos/"><img src="docs/readme/macos.svg" height="44" alt="Install on macOS"></a>
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/games/wipeout-3-special-edition/install/windows/"><img src="docs/readme/windows.svg" height="44" alt="Install on Windows"></a>
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/games/wipeout-3-special-edition/install/linux/"><img src="docs/readme/linux.svg" height="44" alt="Install on Linux"></a>
+  <a href="https://discord.gg/Ad9BwSzctP"><img src="docs/readme/discord.svg" height="44" alt="Join the Discord"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/BenGlut/Wipeout3Recomp/releases/latest"><img src="https://img.shields.io/github/v/release/BenGlut/Wipeout3Recomp?label=version&color=a874f0" alt="Latest version"></a>
+  <a href="https://github.com/BenGlut/Wipeout3Recomp/releases"><img src="https://img.shields.io/github/downloads/BenGlut/Wipeout3Recomp/total?color=555" alt="Downloads"></a>
+</p>
+
+<p align="center">
+  <img src="docs/readme/hero.webp" alt="A race on the first track, seen from behind the ship" width="760">
+</p>
+
+<p align="center"><sub>Recorded from this port.</sub></p>
+
+<div align="center">
+
+| <img src="docs/readme/start.svg" width="36" height="36" alt=""> | <img src="docs/readme/speed.svg" width="36" height="36" alt=""> | <img src="docs/readme/disc.svg" width="36" height="36" alt=""> | <img src="docs/readme/region.svg" width="36" height="36" alt=""> |
+|:---:|:---:|:---:|:---:|
+| **No BIOS to find** | **Original speed** | **Music from your disc** | **5 languages** |
+
+</div>
+
+**Languages in the game:** 🇬🇧 English · 🇫🇷 French · 🇩🇪 German · 🇪🇸 Spanish · 🇮🇹 Italian
+
+<p align="center">
+  The guide in your language:
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/games/wipeout-3-special-edition/">English</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/fr/games/wipeout-3-special-edition/">Français</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/de/games/wipeout-3-special-edition/">Deutsch</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/es/games/wipeout-3-special-edition/">Español</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/it/games/wipeout-3-special-edition/">Italiano</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/pt/games/wipeout-3-special-edition/">Português</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/pl/games/wipeout-3-special-edition/">Polski</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/ru/games/wipeout-3-special-edition/">Русский</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/zh/games/wipeout-3-special-edition/">中文</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/ja/games/wipeout-3-special-edition/">日本語</a>
+</p>
 
 > [!IMPORTANT]
-> **You need your own copy of the game.** This project contains no code, picture or sound from the disc.
+> **You need your own copy of the game.** This project contains no game code or data
+> from the disc. The game is built on your computer from your disc image.
+
+## Contents
+
+- [What it looks like](#what-it-looks-like)
+- [What works](#what-works)
+- [Play in four steps](#play-in-four-steps)
+- [Controls](#controls)
+- [Troubleshooting](#troubleshooting)
+- For developers: [build from source](#build-from-source), [framework](#framework), [repository layout](#repository-layout)
+- [Credits](#credits), [license](#license) and [legal](#legal)
+
+## What it looks like
+
+| | | |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/menu.jpg" alt="The main menu: single race, time trial, challenge, tournament"> | <img src="docs/screenshots/team.jpg" alt="The choice of the team, with the ship of Feisar"> | <img src="docs/screenshots/race1.jpg" alt="A race: a crane above the track"> |
+| <img src="docs/screenshots/race2.jpg" alt="A race: a long turn beside palm trees"> | <img src="docs/screenshots/race3.jpg" alt="A race: under a bridge"> | <img src="docs/screenshots/race4.jpg" alt="A race: in a blue tunnel"> |
+
+<p align="center"><sub>Pictures from this port, drawn at four times the console's resolution.</sub></p>
 
 ## What works
 
-A script played these on a Mac mini, from the macOS kit set up as a player does (unzip, **Generate & rebuild**). No person has played it yet.
+| | | |
+|---|---|---|
+| <img src="docs/readme/i-played.svg" width="24" height="24" alt=""> | **Races** | 13 single races on the first track, one after the other for 32 minutes, each finished. The other tracks and the other game modes are not tested yet |
+| <img src="docs/readme/i-speed.svg" width="24" height="24" alt=""> | **Speed** | The original speed of the European disc, measured during these 32 minutes |
+| <img src="docs/readme/start.svg" width="24" height="24" alt=""> | **Sound** | Music from the disc's own tracks, and the sounds of the race; no gap in the 32 minutes |
+| <img src="docs/readme/i-adds.svg" width="24" height="24" alt=""> | **Memory card** | Settings changed, saved, and found again after a restart |
+| <img src="docs/readme/i-region.svg" width="24" height="24" alt=""> | **Languages** | English was played. The four others are in the menu, not tested yet |
+| <img src="docs/readme/i-systems.svg" width="24" height="24" alt=""> | **Two players** | The split screen is not tested yet |
+| <img src="docs/readme/i-disc.svg" width="24" height="24" alt=""> | **BIOS** | None to find: the free OpenBIOS is built in |
 
-| | |
-|---|---|
-| **Start** | The language menu, the title and the menus, with the free OpenBIOS: no BIOS file to find |
-| **Race** | 13 single races on the first track, one after the other for 32 minutes, each finished (2 laps, 2nd to 8th of 12), at the speed of the European disc, with music and sounds and no gap. The script steers by reading the ship's place in the memory |
-| **Memory card** | Settings changed, saved, and found again after a restart |
-| **Two players on a split screen** | Not tested yet |
-| **Languages** | The menu offers English, French, German, Spanish and Italian; only the menu to choose them was looked at |
-| **Windows, Linux** | Not built yet |
+This is an **early version**. A script played it on macOS (Apple Silicon), steering by reading the ship's place in the memory; no
+person has played it yet, and a real controller is not tested. Tell us how far you get: [open an issue](https://github.com/BenGlut/Wipeout3Recomp/issues) with your
+system and the place in the game.
 
-## Your disc image
+## Play in four steps
 
-A `.cue` file with **all 14 `.bin` files** beside it: tracks 2 to 14 are the music. To make an image from your own disc, use
+### 1. Download the game for your system
+
+| <img src="https://img.shields.io/badge/-macOS-000000?style=flat-square&logo=apple&logoColor=white" alt="macOS"> | <img src="https://img.shields.io/badge/-Windows-0078D6?style=flat-square&logo=windows&logoColor=white" alt="Windows"> | <img src="https://img.shields.io/badge/-Linux-FCC624?style=flat-square&logo=linux&logoColor=black" alt="Linux"> |
+|:---:|:---:|:---:|
+| Apple Silicon (M1 or newer) | Windows 10 / 11, 64-bit | x64 |
+| `…-macos-arm64.zip` | `…-windows-x64.zip` | `…-linux-x64.zip` |
+| **Played by a script** | Built automatically, not yet played | Built automatically, not yet played |
+
+All three are on the **[latest release page](https://github.com/BenGlut/Wipeout3Recomp/releases/latest)**. Unzip yours into a folder of its own, for example
+`Documents/Wipeout3`.
+
+### 2. Have your disc image ready
+
+You need the **European (PAL) disc of the Special Edition, SCES-02845**, as a `.cue` file with **all 14 `.bin` files** beside
+it. Tracks 2 to 14 are the music: if one is missing, the disc is refused. To make an image from your own disc, use
 [redumper](https://github.com/superg/redumper) with a CD drive.
+
+### 3. Install the build tools (once)
+
+The game is compiled on your computer, so it needs a C compiler and a few tools.
+
+| System | What to do |
+|---|---|
+| **macOS** | Open **Terminal** and run the two lines below. The first one opens an Apple installer: click *Install*. The second needs [Homebrew](https://brew.sh). |
+| **Windows** | Nothing: the kit fetches its own tools. |
+| **Linux** | Install `cmake`, `ninja`, `python3` (3.11 or newer) and `gcc`/`g++` (or `clang`) from your package manager. |
+
+```bash
+xcode-select --install
+```
+
+```bash
+brew install cmake ninja python
+```
+
+### 4. Start the game and let it build itself
+
+1. In the folder you unzipped, open **`Wipeout_3_Special_Edition`** (`Wipeout_3_Special_Edition.exe` on Windows).
+2. If the window asks for the build tools first, click **Check tools**.
+3. Click **Browse Disc** and choose your `.cue` file. Leave the BIOS as it is.
+4. Click **Generate & rebuild…** and wait: under **2 minutes** on a Mac mini M6, longer on an older computer. The folder grows to
+   about 1.2 GB.
+5. The launcher opens by itself. Click **Confirm BIOS and Disc**, then **▶ PLAY**.
+
+The game starts with its language menu: **arrows**, then **Cross** (`X` on the keyboard).
+
+Your saves are the memory card files in the folder you unzipped: in **`saves`**, or in **`build-release/saves`** if you changed
+settings in the setup window. Keep a copy of them before you change version.
+
+> [!TIP]
+> **macOS says the app "cannot be opened" or "is damaged"?** The download is not signed by Apple. In Terminal, run this once
+> on the folder you unzipped (adjust the path), then open the game again:
+> ```bash
+> xattr -dr com.apple.quarantine ~/Documents/Wipeout3
+> ```
+
+## Controls
+
+The buttons of the original pad, on the keyboard:
+
+| Pad | Key | In the menus |
+|:---:|:---:|---|
+| D-pad | Arrow keys | Move |
+| Cross | `X` | Choose |
+| Triangle | `A` | Go back, without keeping changes |
+| Circle | `S` | |
+| Square | `Z` | |
+| L1, R1 | `Q`, `W` | |
+| L2, R2 | `E`, `R` | |
+| Start | `Enter` | |
+| Select | Right `Shift` | |
+
+In a race, **Cross** is the thrust and the arrows steer. The game's own **Options → Controller setup** says what the other buttons
+do, and changes them. Every key can be changed in the launcher's **Controller** page.
+
+## Troubleshooting
+
+<details>
+<summary><b>The build does not accept my disc</b></summary>
+
+Only the European Special Edition, SCES-02845, is supported. Choose the `.cue` file, not a `.bin`, and keep all 14 `.bin` files in
+the same folder, with their names unchanged.
+</details>
+
+<details>
+<summary><b>"No module named 'tomllib'", or the setup stops at once</b></summary>
+
+Python is too old: it must be 3.11 or newer, and the one that comes with macOS is not. Install a newer one with
+`brew install python`, then open the game from a new Terminal window. `python3 --version` shows which one is used.
+</details>
+
+<details>
+<summary><b>"Native build tools are missing" although they are installed</b></summary>
+
+The game does not see them from where it was opened. Open a Terminal window, drag **`Wipeout_3_Special_Edition`** into it and
+press Enter.
+</details>
+
+<details>
+<summary><b>Still stuck?</b></summary>
+
+[Open an issue](https://github.com/BenGlut/Wipeout3Recomp/issues) with your system, the step where it stops and the last lines shown in the terminal.
+</details>
 
 ## Build from source
 
-It needs a C and C++ compiler, CMake, Ninja and Python 3.11 or newer. On macOS: `xcode-select --install`, then
-`brew install cmake ninja python`.
+The kit is the simple way to play. To work on the project, with the tools of step 3:
 
 ```bash
-git clone --recursive <this repository>
+git clone --recursive https://github.com/BenGlut/Wipeout3Recomp
+```
+
+```bash
+cd Wipeout3Recomp
 ```
 
 ```bash
@@ -45,23 +218,45 @@ python3 psxrecomp/psxrecomp_cli.py generate --config game.toml --project-root . 
 python3 psxrecomp/psxrecomp_cli.py rebuild --config game.toml --project-root . --build-dir build-release --exe-basename Wipeout_3_Special_Edition
 ```
 
-## Keyboard
+## Framework
 
-| Pad | Key |
-|:---:|:---:|
-| D-pad | Arrow keys |
-| Cross, Circle, Square, Triangle | `X`, `S`, `Z`, `A` |
-| L1, R1, L2, R2 | `Q`, `W`, `E`, `R` |
-| Start, Select | `Enter`, right `Shift` |
+The game's MIPS code is translated to C ahead of time by [psxrecomp](https://github.com/RetroPortingToolKit/psxrecomp), then
+compiled for your computer. The launcher is [recomp-ui](https://github.com/RetroPortingToolKit/recomp-ui).
+[NOTES.md](NOTES.md) explains how the game works and what was tested.
 
-The game's own **Controller setup** menu says what each button does in a race.
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `game.toml`, `seeds/`, `aot/` | Configuration of the game, its functions, and the parts it unpacks while it runs |
+| `tools/` | Checks, the scripts that play the game, measures, the film |
+| `packaging/`, `scripts/` | How the kits are made |
+| `docs/` | The pictures of this page |
+| `psxrecomp/`, `recomp-ui/` | Framework submodules |
+| [`NOTES.md`](NOTES.md) | How the game works |
 
 ## Credits
 
 - **[psxrecomp and recomp-ui](https://github.com/RetroPortingToolKit)**: the recompiler, the runtime and the launcher.
 - **[OpenBIOS](https://github.com/grumpycoders/pcsx-redux/tree/main/src/mips/openbios)** of the PCSX-Redux project (MIT): the free PlayStation BIOS.
 
-## License and legal
+## License
 
-[PolyForm Noncommercial 1.0.0](LICENSE) for this project's own work. The submodules keep their own licenses. This is an unofficial fan
-project, not affiliated with or endorsed by the owners of Wipeout. Names belong to their owners. No game data is distributed here.
+[PolyForm Noncommercial 1.0.0](LICENSE) for this project's own work. The submodules keep their own licenses.
+
+## Legal
+
+This is an unofficial fan project, not affiliated with or endorsed by the owners of Wipeout. Names and pictures belong to their
+owners. No game data is distributed here: use a disc you own, and keep the built game for yourself.
+
+<!-- retcomm-readme-raid -->
+---
+
+<p align="center">
+  <sub><b>R.A.I.D. — Retro AI Development</b> · a Discord for AI-assisted retro reverse-engineering, decomp &amp; recomp</sub>
+</p>
+
+<p align="center">
+  <a href="https://discord.gg/Ad9BwSzctP"><img src=".github/raid-discord.png" alt="Join the Retro AI Development (R.A.I.D.) Discord" width="200"></a>
+</p>
+<!-- /retcomm-readme-raid -->

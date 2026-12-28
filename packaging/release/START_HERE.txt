@@ -4,6 +4,7 @@ Wipeout 3 Special Edition Recompiled @VERSION@
 2. In the setup window, click "Browse Disc" and choose the .cue file of your own
    Wipeout 3 Special Edition disc, SCES-02845.
 3. Click "Generate & rebuild" and wait. The game is built on your computer.
+4. Click "Confirm BIOS and Disc", then "PLAY". In the game, Cross is the X key.
 
 No game disc, game code or retail BIOS is included. OpenBIOS is bundled.
 Your memory cards are inside this folder, in saves or in build-release/saves.

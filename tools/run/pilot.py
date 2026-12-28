@@ -4,7 +4,7 @@ The game keeps the track as a looped list of 64-byte sections (next pointer at 1
 team in a fixed record: a pointer to its section, and before it its position and its forward and right axes (length 4096).
 Found on SCES-02845 by comparing copies of the memory of a moving ship."""
 import math, struct, time
-from steps import call, fail, frame, frames, put, ram, say, shot
+from steps import call, fail, frame, frames, put, ram, say, shot, u32
 
 SHIP = 0x801F5ED0                                   # the pointer to the section the player's ship is in
 POS, FORWARD, RIGHT = -0xC4, -0xB4, -0xA4           # three int32 each, before that pointer
@@ -26,30 +26,44 @@ def restart(grid, presses=24):
     fail(f'the race did not start again after {presses} presses of Cross')
 
 
+_seen = {}                                          # sections read once per race: they never move
+
+
+def section(a):
+    """(next section, centre) of the 64-byte section at `a`."""
+    if a not in _seen:
+        d = ram(a, 64)
+        _seen[a] = struct.unpack('<I', d[12:16])[0], struct.unpack('<3i', d[16:28])
+    return _seen[a]
+
+
+def steer():
+    """What to hold now: the thrust, and left or right towards a section ahead. Returns (keys, the ship's section, angle), or None when
+    the ship's record points at no section (the race is gone)."""
+    d = ram(SHIP + POS, 0xC8); here = struct.unpack('<I', d[0xC4:0xC8])[0]
+    if not (0x80010000 <= here < 0x80200000): return None
+    pos, fwd, right = (struct.unpack('<3i', d[o:o + 12]) for o in (0, FORWARD - POS, RIGHT - POS))
+    target = here
+    for _ in range(AHEAD): target = section(target)[0]
+    to = [c - p for c, p in zip(section(target)[1], pos)]
+    angle = math.atan2(sum(a * b for a, b in zip(to, right)), sum(a * b for a, b in zip(to, fwd)))
+    return 'CROSS+RIGHT' if angle > DEAD else 'CROSS+LEFT' if angle < -DEAD else 'CROSS', here, angle
+
+
 def drive(racing, screen, laps=2, limit=900, every=15):
     """Hold the thrust and steer until the ship passed `laps` laps of sections, or screen() is no longer `racing`. Returns the sections
     passed. The first-league single race is 2 laps; the game then shows the results and waits for Cross."""
-    seen = {}                                       # sections read once: they never move
-    def section(a):
-        if a not in seen:
-            d = ram(a, 64)
-            seen[a] = struct.unpack('<I', d[12:16])[0], struct.unpack('<3i', d[16:28])
-        return seen[a]
+    _seen.clear()                                   # another track may follow
     end = time.time() + limit; last_say = 0; away = 0; passed = 0; prev = None; held = None; n = 0; lap = None
     while time.time() < end:
-        d = ram(SHIP + POS, 0xC8); here = struct.unpack('<I', d[0xC4:0xC8])[0]
-        if not (0x80010000 <= here < 0x80200000):
+        now = steer()
+        if now is None:
             if screen() != racing: break
-            fail(f'no section where the ship should say it: {here:#x}')
+            fail(f'no section where the ship should say it: {u32(SHIP):#x}')
+        keys, here, angle = now
         if lap is None:                             # the length of the loop, from the ship's first section
             p, lap = section(here)[0], 1
             while p != here and lap < 2000: p, lap = section(p)[0], lap + 1
-        pos, fwd, right = (struct.unpack('<3i', d[o:o + 12]) for o in (0, POS * -1 + FORWARD, POS * -1 + RIGHT))
-        target = here
-        for _ in range(AHEAD): target = section(target)[0]
-        to = [c - p for c, p in zip(section(target)[1], pos)]
-        angle = math.atan2(sum(a * b for a, b in zip(to, right)), sum(a * b for a, b in zip(to, fwd)))
-        keys = 'CROSS+RIGHT' if angle > DEAD else 'CROSS+LEFT' if angle < -DEAD else 'CROSS'
         if keys != held: put(1, keys); held = keys
         if prev is not None and here != prev:       # how far along the list the ship went since the last look
             p = prev

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""route.py <save|load|manual|race|soak|music|capture>: the routes of Wipeout 3, waiting on the screen number in the memory. Pictures in logs/shots.
+"""route.py <save|load|manual|race|soak|music|controls|capture>: the routes of Wipeout 3, waiting on the screen number in the memory. Pictures in logs/shots.
 save: change one thing in the game, audio and video setups, then LOAD / SAVE.  load: after a restart, look at the three screens.
 race: single race, first league, class, track and team, then the pilot (pilot.py) until the race is over.
 soak: races one after the other for SOAK_MIN (30) minutes.
@@ -11,7 +11,7 @@ from pilot import drive, position, restart
 
 SCREEN = 0x801757B0                     # the menu's screen number, found by comparing memory copies of five screens
 MAIN, CLASS, TRACK, OPTIONS, GAME, AUDIO, VIDEO = 3, 4, 5, 11, 12, 16, 17
-ITEM = {GAME: 0, AUDIO: 2, VIDEO: 3, 'loadsave': 6}      # lines of the options list; its cursor stays where it was
+ITEM = {GAME: 0, 'controls': 1, AUDIO: 2, VIDEO: 3, 'loadsave': 6}      # lines of the options list; its cursor stays where it was
 
 
 def screen(): return u32(SCREEN)
@@ -143,6 +143,8 @@ elif mode == 'music':                                                # 6 s of a 
         print('tap', t, tap(t, r['tap_total'] - N, N), flush=True)
     st = call('spu_status'); print('volumes', {k: st.get(k) for k in ('main_l', 'main_r', 'cd_l', 'cd_r')})
     put(1)
+elif mode == 'controls':                                             # the pad's setup screen: which button does what
+    options(); open_item('controls', 'controls'); press('CROSS'); look('controls-inside', 300)
 else:
     sys.exit(__doc__)
 report()
