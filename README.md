@@ -152,22 +152,22 @@ settings in the setup window. Keep a copy of them before you change version.
 
 ## Controls
 
-The buttons of the original pad, on the keyboard:
+The buttons of the original pad, on the keyboard, with the game's own setting:
 
-| Pad | Key | In the menus |
-|:---:|:---:|---|
-| D-pad | Arrow keys | Move |
-| Cross | `X` | Choose |
-| Triangle | `A` | Go back, without keeping changes |
-| Circle | `S` | |
-| Square | `Z` | |
-| L1, R1 | `Q`, `W` | |
-| L2, R2 | `E`, `R` | |
-| Start | `Enter` | |
-| Select | Right `Shift` | |
+| Pad | Key | In a race | In the menus |
+|:---:|:---:|---|---|
+| D-pad | Arrow keys | Steer | Move |
+| Cross | `X` | Accelerate | Choose |
+| Circle | `S` | Fire weapon | |
+| Square | `Z` | Drop weapon | |
+| Triangle | `A` | Change view | Return |
+| L2, R2 | `E`, `R` | Left and right airbrake | |
+| R1 | `W` | Hyperthrust | |
+| L1 | `Q` | Rear view | |
+| Start | `Enter` | | |
 
-In a race, **Cross** is the thrust and the arrows steer. The game's own **Options → Controller setup** says what the other buttons
-do, and changes them. Every key can be changed in the launcher's **Controller** page.
+The game's own **Options → Controller setup** changes what a button does. Every key can be changed in the launcher's
+**Controller** page.
 
 ## Troubleshooting
 

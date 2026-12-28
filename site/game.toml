@@ -50,11 +50,31 @@ action = "Steer; move in the menus"
 
 [[controls]]
 pad = "Cross"
-action = "Thrust; choose in the menus"
+action = "Accelerate; choose in the menus"
+
+[[controls]]
+pad = "Circle"
+action = "Fire weapon"
+
+[[controls]]
+pad = "Square"
+action = "Drop weapon"
 
 [[controls]]
 pad = "Triangle"
-action = "Go back in the menus"
+action = "Change view; return in the menus"
+
+[[controls]]
+pad = "L2, R2"
+action = "Left and right airbrake"
+
+[[controls]]
+pad = "R1"
+action = "Hyperthrust"
+
+[[controls]]
+pad = "L1"
+action = "Rear view"
 
 [[status]]
 area = "Menus and single races on the first track"
