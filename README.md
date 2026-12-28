@@ -24,10 +24,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/readme/hero.webp" alt="A race on the first track, seen from behind the ship" width="760">
+  <img src="docs/readme/hero.webp" alt="A race on the first track, seen from behind the ship: the textures of the disc, then in DualPass HD" width="760">
 </p>
 
-<p align="center"><sub>Recorded from this port.</sub></p>
+<p align="center"><sub>Recorded from this port at four times the console's resolution: the textures of the disc on the left, DualPass HD on the right. A script held the controller.</sub></p>
 
 <div align="center">
 
@@ -121,7 +121,7 @@ The game is compiled on your computer, so it needs a C compiler and a few tools.
 |---|---|
 | **macOS** | Open **Terminal** and run the two lines below. The first one opens an Apple installer: click *Install*. The second needs [Homebrew](https://brew.sh). |
 | **Windows** | Nothing: the kit fetches its own tools. |
-| **Linux** | Install `cmake`, `ninja`, `python3` (3.11 or newer) and `gcc`/`g++` (or `clang`) from your package manager. |
+| **Linux** | A compiler, CMake, Ninja, Python 3.11 or newer, and the development files of zlib, OpenGL, X11, Wayland and the sound system. On Ubuntu 24.04: `sudo apt install build-essential cmake ninja-build pkg-config python3 zlib1g-dev libgl1-mesa-dev libopengl0 libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev libxkbcommon-dev libwayland-dev wayland-protocols libdecor-0-dev libasound2-dev libpulse-dev libudev-dev` |
 
 ```bash
 xcode-select --install
@@ -180,7 +180,7 @@ none is in the kit.
 2. Click **▶ PLAY**. The first time, wait for the progress bar: about two minutes on a Mac mini M4 that already has the AI
    program, longer the first time on your computer. The pictures take about 200 MB of disk.
 
-Two passes make them. The first rounds the outlines. The second is an AI, [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN):
+Two passes make them, our **DualPass HD** method. The first rounds the outlines. The second is an AI, [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN):
 the launcher downloads it once from its own page (about 50 MB) and runs it on your computer. It needs a graphics card with
 Vulkan or Metal; without one, the first pass is used alone. The AI program stays in the folder `mods/cache` of the game.
 

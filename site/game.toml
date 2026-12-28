@@ -33,8 +33,17 @@ measured_on = "Mac mini M6"
 
 [systems]
 macos = "played"
-windows = "not tested"
-linux = "not tested"
+windows = "built"
+linux = "built"
+
+[hd]
+method = "switch"
+switch = "HD Textures (from your disc)"
+command = ""
+ai_pass = true
+time = "about 2 minutes"
+size = "about 200 MB"
+needs = ["OpenGL", "a graphics card with Vulkan or Metal for the second pass"]
 
 [[adds]]
 id = "computer"
