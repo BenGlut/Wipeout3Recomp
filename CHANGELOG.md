@@ -2,6 +2,11 @@
 
 Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the player, PATCH for corrections only.
 
+## 0.2.0 (in progress)
+
+Nothing changes in the game yet; more of it was played by the script: every track open from the start, a time trial, the first race
+challenge, a tournament of four rounds, and one race in French, German, Spanish and Italian.
+
 ## 0.1.0
 
 First version.

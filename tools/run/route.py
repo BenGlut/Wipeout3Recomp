@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
-"""route.py <save|load|manual|race|soak|music|controls|capture|hd|hdmiss|boot|lang-en|lang-fr|lang-de|lang-it|lang-es>: the routes of Wipeout 3, waiting on the screen number in the memory. Pictures in logs/shots.
+"""route.py <save|load|manual|race|play|soak|music|controls|capture|hd|hdmiss|boot|lang-en|lang-fr|lang-de|lang-it|lang-es>: the routes of Wipeout 3, waiting on the screen number in the memory. Pictures in logs/shots.
 save: change one thing in the game, audio and video setups, then LOAD / SAVE.  load: after a restart, look at the three screens.
 race: single race, first league, class, track and team, then the pilot (pilot.py) until the race is over.
 soak: races one after the other for SOAK_MIN (30) minutes.
 hd: with GAME_HD=<pack> IR=4x (run.sh): menus, then a race; on each screen the engine's count of the draws made with a picture of the pack.
 hdmiss: as hd, on build-measure/: which uploads the textured draws of one picture read that have no picture in the pack.
 boot: from a fresh card, START and CROSS in turn, with a picture and the screen number before each press.
-lang-xx: from a fresh card, choose a language on the first start, then count as hd does on the menus in that language.
+lang-xx: from a fresh card, choose a language on the first start, then count as hd does on the menus in that language; with RACE=1
+also one single race on Porto Kora.
+play <game> <track>: game 0 single race, 1 time trial, 2 challenge, 3 tournament; track 0 to 3 = Porto Kora, Mega Mall, Sampa Run,
+Stanza Inter. Cross screen by screen until a ship is on a track, then the pilot for LAPS (2) laps, then the result screens.
+A tournament goes on to the next grid, RACES (4) races in all.
 manual: ask for the load by hand.  capture: copies of the memory during a race, in logs/ram."""
 import os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from steps import *
-from pilot import drive, position, restart
+from pilot import SHIP, drive, next_grid, position, restart
 
 SCREEN = 0x801757B0                     # the menu's screen number, found by comparing memory copies of five screens
 MAIN, CLASS, TRACK, OPTIONS, GAME, AUDIO, VIDEO = 3, 4, 5, 11, 12, 16, 17
@@ -95,6 +99,23 @@ def dump(name):
         for a in range(0, 0x200000, 0x1000): f.write(ram(0x80000000 + a, 0x1000))
 
 
+def loaded(): return 0x80010000 <= u32(SHIP) < 0x80200000       # the ship's record is empty until a track is loaded
+
+
+def race_to_results(label, tag, wait=900, results=True):
+    """From a track just loaded: the grid, the race with the pilot, the result screens. A ship left on the grid runs out of
+    checkpoint time, so `wait` is counted from where the caller stands."""
+    look(f'{tag}-grid', wait); grid = position(); racing = screen(); a = hd(); f0, t0 = frame(), time.time(); put(1, 'CROSS')
+    sections = drive(racing, screen, laps=int(os.environ.get('LAPS', 2)), stall=30)
+    say(f'{label}: {sections} sections, {(frame() - f0) / (time.time() - t0):.1f} VBlanks a second')
+    tell(tag, a, hd())
+    for i in range(5 if results else 0):
+        look(f'{tag}-result{i}', 300)
+        if screen() == MAIN: break
+        press('CROSS')
+    return grid
+
+
 mode = sys.argv[1]
 if mode == 'save':
     options()
@@ -142,6 +163,45 @@ elif mode == 'race':
     for i in range(6):
         if screen() == MAIN: break
         press('CROSS'); look(f'after{i}', 250)
+elif mode == 'play':                                                 # any of the four games on any of the open tracks
+    game, track = int(sys.argv[2]), int(sys.argv[3]); main_menu(); down(game); press('CROSS'); picked = False
+    for i in range(12):
+        for _ in range(25):                                          # 250 frames, watching for the track to be loaded
+            if loaded(): break
+            frames(10)
+        if loaded(): break
+        look(f'menu{i}', 0)
+        if screen() == TRACK and not picked:
+            for _ in range(track): press('RIGHT', after=60)
+            look('picked', 60); picked = True
+        press('CROSS')
+    else: fail('no track was loaded')
+    wait = int(os.environ.get('GRID', 300))
+    if game != 3: race_to_results(f'play {game} {track}', 'race', wait)
+    else:                                                            # a tournament: Cross through the points to the next grid
+        grid = race_to_results('tournament race 1', 'race1', wait, results=False)
+        for r in range(2, int(os.environ.get('RACES', 4)) + 1):
+            shot(f'points{r - 1}'); next_grid(grid)
+            grid = race_to_results(f'tournament race {r}', f'race{r}', 0, results=False)
+        for i in range(8):
+            look(f'end{i}', 300)
+            if screen() == MAIN: break
+            press('CROSS')
+elif mode == 'two':                                                  # a second pad plugged in: what the menus then offer
+    put(2); main_menu(); press('CROSS')
+    for i in range(12):
+        for _ in range(25):
+            if loaded(): break
+            frames(10)
+        if loaded(): break
+        look(f'menu{i}', 0); press('CROSS')
+    else: fail('no track was loaded')
+    look('two-grid', 300); racing = screen(); put(2, 'CROSS'); put(1, 'CROSS')
+    drive(racing, screen, stall=30); put(2)
+    for i in range(5):
+        look(f'two-result{i}', 300)
+        if screen() == MAIN: break
+        press('CROSS')
 elif mode == 'soak':                                                 # race after race, for SOAK_MIN minutes of the clock
     to_grid(); grid = position(); racing = screen(); minutes = float(os.environ.get('SOAK_MIN', 30))
     def sound():                                                     # rule C46: the seconds of sound the device took, and what was in it
@@ -240,6 +300,7 @@ elif mode.startswith('lang-'):
     count(f'{lang}-language'); press('CROSS'); main_menu(); count(f'{lang}-main')
     for name in ('league', 'class', 'track', 'team'):
         press('CROSS'); frames(100); count(f'{lang}-{name}')
+    if os.environ.get('RACE'): press('CROSS'); look(f'{lang}-loading', 100); race_to_results(f'{lang} race', f'{lang}-race')
 elif mode == 'boot':
     for i in range(14): frames(400); say('boot', i, 'screen', screen()); shot(f'boot{i:02d}'); press('CROSS' if i % 2 else 'START')
 else:

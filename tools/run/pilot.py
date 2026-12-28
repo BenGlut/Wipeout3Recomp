@@ -31,6 +31,20 @@ def restart(grid, presses=24, still=None):
     fail(f'the race did not start again after {presses} presses of Cross')
 
 
+def next_grid(grid, presses=60):
+    """After a tournament race: Cross through the points to the grid of the next track, and return as soon as the ship is there, as its
+    checkpoint clock runs. There the ship only creeps (the Cross presses are short taps of thrust). On the points screens the replay
+    flies, or the ship is eliminated and, as while loading, does not move at all."""
+    last = None; calm = 0
+    for i in range(presses):
+        put(1, 'CROSS'); frames(6); put(1); frames(90); shot(f'next{i}')
+        p = position(); moved = math.dist(p, last) if last else 0; far = math.dist(p, grid); last = p
+        say('pilot', 'press', i + 1, 'from the grid', round(far), 'moved', round(moved))
+        calm = calm + 1 if 0 < moved < 2000 and far > 3000 else 0
+        if calm >= 2: say('pilot', 'on the next grid after', i + 1, 'presses'); return
+    fail(f'no next race after {presses} presses of Cross')
+
+
 _seen = {}                                          # sections read once per race: they never move
 
 

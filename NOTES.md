@@ -52,6 +52,24 @@
 
 - `tools/run/route.py <save|load|race>` waits on the menu screen number at 0x801757B0: main 3, race class 4, track 5, options 11, video setup 17,
   league 43. Also options 11, game setup 12, audio setup 16, load/save 20, memory card select 22. `tools/run/ensure.sh` builds on the machine the job landed on only when the sources are newer.
+- `route.py play <game> <track>` (game 0 single race, 1 time trial, 2 challenge, 3 tournament) picks the track with RIGHT presses, then
+  drives. The main menu's cursor wraps and stays where it was. The pilot must start at once: a ship left on the grid runs out of
+  checkpoint time ("out of time lap 1"), which looks like a failed race and is the route's fault, not the game's.
+- Single race, vector class, 2 laps, HD pack (pass 1) at 4x on BB8, 2026-12-28, all finished, 0 unknown code, 0 sound gaps, 49.7 to 49.8
+  VBlanks a second: Mega Mall 1st in 2:23.52 (84.4 % of the draws in HD), Sampa Run 7th in 2:36.76 (87.0 %), Stanza Inter 2nd in 2:04.24
+  (86.2 %). Porto Kora was done in 0.1.0. Venom, rapier and the locked tracks are not tried.
+- Same settings on JARVIS, Porto Kora, vector, all finished, 0 unknown code, 0 sound gaps: time trial 1:33.80 (laps 48.56 and 45.24,
+  87.6 % HD); race challenge 1, run to its result, 6th of 12, no medal (85.7 %); one single race in French (6th, 1:52.68), German (8th,
+  1:52.76), Spanish (6th, 1:52.36) and Italian (5th, 1:51.80), menus and results in the language (86.5 to 86.9 %). Time and weapon
+  challenges and the classic league are not tried.
+- Same day, tournament (vector, 4 rounds), JARVIS: the script's ship came 1st, 3rd, 4th and 2nd, 23 points, second behind neil; points,
+  table, winner and back to the main menu; 84.4 to 86.6 % HD, 0 unknown code, 0 sound gaps, 49.7 VBlanks a second.
+- Seen once, not explained: on the points screen after the last round, the replay camera close behind the ship shows the exhaust as a flat
+  opaque grey 12-sided shape (picture `remote/tourn/tracks/3-0/shots/107-end1.png`). To compare with the disc's own game before calling it
+  a renderer fault.
+- Between two tournament races the game loads the next grid by itself once Cross went through the points, and its checkpoint clock runs:
+  `pilot.next_grid` must return at once. There the ship only creeps (the presses are taps of thrust); an eliminated ship, or a loading
+  screen, does not move at all. A first run that waited too long there timed out rounds 2 and 4: the route's fault again.
 
 ## Memory card
 

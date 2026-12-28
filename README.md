@@ -81,12 +81,12 @@
 
 | | | |
 |---|---|---|
-| <img src="docs/readme/i-played.svg" width="24" height="24" alt=""> | **Races** | 13 single races on the first track, one after the other for 32 minutes with HD textures on, each finished. The other tracks and the other game modes are not tested yet |
+| <img src="docs/readme/i-played.svg" width="24" height="24" alt=""> | **Races** | Single races on the four tracks open from the start (vector class), a time trial, the first race challenge and a tournament of four rounds, each run to its result; 13 single races in a row on the first track for 32 minutes. Venom, rapier and the locked tracks are not tested yet |
 | <img src="docs/readme/i-speed.svg" width="24" height="24" alt=""> | **Speed** | The original speed of the European disc, measured during these 32 minutes |
 | <img src="docs/readme/start.svg" width="24" height="24" alt=""> | **Sound** | Music from the disc's own tracks, and the sounds of the race; no gap in the 32 minutes |
 | <img src="docs/readme/i-adds.svg" width="24" height="24" alt=""> | **HD textures** | Made from your disc and turned on in the launcher; 86.5 % of the textured draws of a race are in HD ([more](#hd-textures)) |
 | <img src="docs/readme/i-adds.svg" width="24" height="24" alt=""> | **Memory card** | Settings changed, saved, and found again after a restart |
-| <img src="docs/readme/i-region.svg" width="24" height="24" alt=""> | **Languages** | English races were played; the menus were opened in all five languages |
+| <img src="docs/readme/i-region.svg" width="24" height="24" alt=""> | **Languages** | A race was finished in each of the five: English, French, German, Spanish and Italian |
 | <img src="docs/readme/i-systems.svg" width="24" height="24" alt=""> | **Two players** | The split screen is not tested yet |
 | <img src="docs/readme/i-disc.svg" width="24" height="24" alt=""> | **BIOS** | None to find: the free OpenBIOS is built in |
 
@@ -189,7 +189,7 @@ Vulkan or Metal; without one, the first pass is used alone. The AI program stays
 
 Good to know:
 
-- In a race on the first track 86 to 87 % of the textured draws are in HD (86.5 % in the first race measured).
+- In the races measured, on the four open tracks, 84 to 90 % of the textured draws are in HD.
 - With HD on, 13 races in a row, 32 minutes, kept the original speed with no sound gap (Mac mini M4, at four times the
   console's resolution).
 - **The menus look almost as before.** Their large letters are built by the game while it starts and are drawn as on the disc, and
