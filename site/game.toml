@@ -41,7 +41,11 @@ area = "Menus and a race"
 state = "Played by a script on a Mac mini (M4): language menu, title, menus, a single race at full speed with music and sounds"
 
 [[status]]
-area = "Memory card, two players, the five languages"
+area = "Memory card"
+state = "Saved, then loaded by the game after a restart"
+
+[[status]]
+area = "Two players, the five languages"
 state = "Not tested yet"
 
 [[known_issues]]

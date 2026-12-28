@@ -33,7 +33,15 @@
 ## Routes
 
 - `tools/run/route.py <save|load|race>` waits on the menu screen number at 0x801757B0: main 3, race class 4, track 5, options 11, video setup 17,
-  league 43. `tools/run/ensure.sh` builds on the machine the job landed on only when the sources are newer.
+  league 43. Also options 11, game setup 12, audio setup 16, load/save 20, memory card select 22. `tools/run/ensure.sh` builds on the machine the job landed on only when the sources are newer.
+
+## Memory card
+
+- One save, `BESCES-02845Game`, two blocks: the options, the names and the records. At start the game loads it by itself ("auto load"); with a
+  save on the card it no longer asks for the language.
+- In a setup screen, keep a change by choosing `[EXIT]` with Cross: Triangle (RETURN) puts the old values back.
+- Seen on a Mac mini (2026-12-28): opponents, music volume, sound mode and widescreen correction changed, saved, and all four found again
+  after a restart.
 
 ## HD textures (plan, rule C73)
 

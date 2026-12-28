@@ -28,6 +28,7 @@ def shot(name):
     while time.time() < end:
         if os.path.exists(p) and open(p, 'rb').read()[-8:-4] == b'IEND': return p
         time.sleep(0.02)
+    if call('screenshot_file', path=p).get('ok'): return p          # no new picture (memory card work): the video memory instead
     sys.exit(f'FAILED: no picture {p}')
 def fail(why):
     try: shot('failed'); print(call('dispatch_stats'))
