@@ -20,6 +20,12 @@
 - Overlays known ahead go in `aot/overlays.json` (psxrecomp docs/AOT_SHARDING.md); the build takes it when it is there.
 - When one loads below 0x8017C000, the end of the program, `[runtime] overlay_region_floor` in `game.toml` has to be lowered to its address.
 
+## Data
+
+- Every `.PB` and `.PBP` file is an archive of LZSS entries; some entries are a second list of items behind one LZSS stream. Read by
+  `tools/assets/wo3_archive.py <track 01>`: 89 archives, 678 different entries, 4,313 different TIM pictures, all of 4 bits (most are
+  32x32 or 64x64). It reads files: what the game uploads and draws is not compared yet, so this is not the count of an HD pack.
+
 ## Commands
 
 Heavy jobs go one at a time through `tools/heavy_lock.sh`. Debug port 4387. The disc is read from `ISO/`, which git ignores.
