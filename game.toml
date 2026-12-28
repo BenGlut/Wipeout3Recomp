@@ -4,6 +4,10 @@
 name = "Wipeout 3 Special Edition"
 id = "SCES-02845"
 players = 2
+# players: the code asks for pads 0 and 4 only (controller ports 1 and 2, no multitap slot): the 7 calls of its pad function 0x801203F0
+#   python3 tools/study/xref.py <SCES_028.45> 0x801203F0
+# Two players on a split screen; 2 to 4 with the link cable between consoles: texts "TWO PLAYER SPLIT SCREEN", "FOUR PLAYER LINK CABLE"
+#   strings -n 5 <SCES_028.45>
 exe = "disc/SCES_028.45"
 disc = "disc/game.cue"  # placeholder; the launcher stores the player's own disc in user settings
 load_address = "0x80010000"
@@ -33,6 +37,9 @@ seeds = "seeds/ghidra_funcs.txt"
 out_dir = "generated"
 strict = true
 
+# Overlays: none. The program is the only file with code (1127 "jr ra" in SCES_028.45, none in the 90 others):
+#   python3 tools/study/scan_code.py "ISO/<track 1>.bin"      (it does not see compressed code: a run has to confirm it)
+# So no overlay_region_floor and no aot/overlays.json.
 [runtime]
 window_title = "Wipeout 3 Special Edition Recompiled"
 memcard_dir = "saves"
