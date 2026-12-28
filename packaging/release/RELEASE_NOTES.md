@@ -18,6 +18,7 @@ code, picture, sound or BIOS of Sony is in it.
 | 13 races on the first track, one after the other for 32 minutes, full speed, no sound gap | yes | not tested | not tested |
 | Settings saved, then found again after a restart | yes | not tested | not tested |
 | HD textures made by the launcher, menus in five languages and a race | yes | not tested | not tested |
+| 3 races in a row with HD on, full speed, no sound gap | yes, on a Mac mini M6 | not tested | not tested |
 
 Not tested: the other tracks, time trial, challenge and tournament, two players, races in the four other languages, a real
 controller.

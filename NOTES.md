@@ -2,6 +2,16 @@
 
 "Read" means read in the code or on the disc; nothing here was seen in a running game yet, unless it says so.
 
+## HD textures
+
+- `mods/plugins/wo3_hd_textures.cpp` runs `tools/assets/wo3_hdpack.py` from the launcher; the pack goes to
+  `mods/texture-packs/SCES-02845-dualpass`. Counts: `docs/hd-coverage.json` (route.py `hd` and `lang-xx`).
+- Pictures 11 dots high or less stay as on the disc: both passes break the menu labels (`docs/hd/passes.jpg`).
+- The menu fonts are not on the disc as pictures; the game builds them while it starts, and no load to video memory was seen.
+- A pack without the index pictures gives the same counts in a race: the pictures with the AI's pass are the ones drawn.
+- route.py `soak` restarts a race only while the game offers [restart race] first: after a gold medal it offers the next race,
+  and the script then waits on a grid it does not know (seen at the second or third race; Mega Mall loaded and started).
+
 ## Disc
 
 - 14 tracks, 13 of them CD audio.

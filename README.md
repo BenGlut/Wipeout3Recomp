@@ -187,6 +187,8 @@ Vulkan or Metal; without one, the first pass is used alone. The AI program stays
 Good to know:
 
 - In a race on the first track about 9 draws in 10 are in HD.
+- With HD on, three races in a row kept the original speed with no sound gap (Mac mini M6, at four times the console's
+  resolution).
 - **The menus look almost as before.** Their large letters are built by the game while it starts and are drawn as on the disc, and
   so are the small labels, which both passes made hard to read. So are a few small marks of the race display, and the films.
 
