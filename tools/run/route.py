@@ -148,20 +148,20 @@ elif mode == 'soak':                                                 # race afte
         a = call('audio_stats'); taps = {x['name']: x for x in a['taps']}; h = taps['host']
         return a['out'], h['frames'] / h['rate'], h['audible'], taps['spu_out']['audible']
     out, s0, _, _ = sound(); u0 = out.get('underruns'); say('sound device', out.get('mode'), 'active', out.get('active'), out.get('host_rate'), 'Hz, underruns', u0)
-    f0, t0 = frame(), time.time(); races = 0
+    f0, t0 = frame(), time.time(); races = 0; driven = 0.0
     while True:
-        frames(1500)                                                 # 30 s on the grid: a race won offers the next one, not [restart race]
+        a = hd(); t1 = time.time(); put(1, 'CROSS'); sections = drive(racing, screen, stall=30); races += 1; driven += time.time() - t1
         out, s, _, _ = sound()
-        if not races and (s - s0) < 0.9 * (time.time() - t0): fail(f'the sound device took {s - s0:.1f} s of sound in {time.time() - t0:.1f} s')
-        a = hd(); put(1, 'CROSS'); drive(racing, screen); races += 1
+        if races == 1 and (s - s0) < 0.9 * (time.time() - t0): fail(f'the sound device took {s - s0:.1f} s of sound in {time.time() - t0:.1f} s')
+        say(f'race {races}: {sections} sections in {time.time() - t1:.0f} s')
         tell(f'soak{races}', a, hd())
         out, s, audible, made = sound(); m = call('dispatch_stats').get('miss_total')
         say(f'race {races} done', f'{(frame() - f0) / (time.time() - t0):.2f} VBlanks a second since the start, underruns', out.get('underruns'),
             f'unknown {m}, sound taken {(s - s0) / (time.time() - t0):.3f} of the time, audible made {made} heard {audible}')
         look(f'soak{races}', 300)
         if time.time() - t0 >= minutes * 60: break
-        restart(grid)
-    say(f'soak: {(time.time() - t0) / 60:.1f} minutes, {races} races, underruns {out.get("underruns") - u0}, mode {out.get("mode")}',
+        if restart(grid, still=3) == 'new': grid = position()          # a race won: the next track was taken
+    say(f'soak: {(time.time() - t0) / 60:.1f} minutes, {driven / 60:.1f} of them driving, {races} races, underruns {out.get("underruns") - u0}, mode {out.get("mode")}',
         'interpreted', call('dirty_ram_stats').get('insns_run'))
 elif mode == 'music':                                                # 6 s of a race's sound, for music_check.py. Needs build-measure.
     to_grid(); put(1, 'CROSS'); frames(900)

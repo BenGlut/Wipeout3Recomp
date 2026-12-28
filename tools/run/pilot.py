@@ -16,13 +16,18 @@ def position():
     return struct.unpack('<3i', ram(SHIP + POS, 12))
 
 
-def restart(grid, presses=24):
+def restart(grid, presses=24, still=None):
     """After a finished race: Cross through the results (a new record asks for a name, one letter of the default name a press) to
-    [restart race], until the ship stands on the grid again. `grid` is position() taken there before the first start."""
+    [restart race], until the ship stands on the grid again. `grid` is position() taken there before the first start. Returns 'same'.
+    still=n: also return 'new' when the ship did not move during n presses elsewhere: the grid of the next race, offered after a race won."""
+    last = None; calm = 0
     for i in range(presses):
         put(1, 'CROSS'); frames(6); put(1); frames(200); shot(f'restart{i}')
         say('pilot', 'press', i + 1, 'from the grid', round(math.dist(position(), grid)))
-        if math.dist(position(), grid) < 600: say('pilot', 'on the grid again after', i + 1, 'presses'); return
+        p = position()
+        if math.dist(p, grid) < 600: say('pilot', 'on the grid again after', i + 1, 'presses'); return 'same'
+        calm = calm + 1 if last and math.dist(p, last) < 500 else 0; last = p     # on a grid it creeps; after a race it flies
+        if still and calm >= still: say('pilot', 'the ship stands elsewhere after', i + 1, 'presses: another grid'); return 'new'
     fail(f'the race did not start again after {presses} presses of Cross')
 
 
@@ -50,11 +55,12 @@ def steer():
     return 'CROSS+RIGHT' if angle > DEAD else 'CROSS+LEFT' if angle < -DEAD else 'CROSS', here, angle
 
 
-def drive(racing, screen, laps=2, limit=900, every=15):
+def drive(racing, screen, laps=2, limit=900, every=15, stall=None):
     """Hold the thrust and steer until the ship passed `laps` laps of sections, or screen() is no longer `racing`. Returns the sections
-    passed. The first-league single race is 2 laps; the game then shows the results and waits for Cross."""
+    passed. The first-league single race is 2 laps; the game then shows the results and waits for Cross.
+    stall=s: also stop when the ship reached no new section for s seconds (stuck, out of time, or a menu)."""
     _seen.clear()                                   # another track may follow
-    end = time.time() + limit; last_say = 0; away = 0; passed = 0; prev = None; held = None; n = 0; lap = None
+    end = time.time() + limit; moved = time.time(); last_say = 0; away = 0; passed = 0; prev = None; held = None; n = 0; lap = None
     while time.time() < end:
         now = steer()
         if now is None:
@@ -69,9 +75,10 @@ def drive(racing, screen, laps=2, limit=900, every=15):
             p = prev
             for k in range(1, 40):
                 p = section(p)[0]
-                if p == here: passed += k; break
+                if p == here: passed += k; moved = time.time(); break
         prev = here; n += 1
         if passed >= laps * lap + 30: break
+        if stall and time.time() - moved > stall: say('pilot', 'no new section for', stall, 's'); break
         if time.time() - last_say > 10:
             last_say = time.time(); say('pilot', 'sections', passed, f'angle {angle:.2f}', 'screen', screen()); shot(f'drive{n:05d}')
         if n % 20 == 0:
