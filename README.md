@@ -90,6 +90,9 @@
 | <img src="docs/readme/i-systems.svg" width="24" height="24" alt=""> | **Two players** | The split screen is not tested yet |
 | <img src="docs/readme/i-disc.svg" width="24" height="24" alt=""> | **BIOS** | None to find: the free OpenBIOS is built in |
 
+On Linux: installed from the kit on a fresh Ubuntu 24.04 (x86-64) with the packages below; the game starts. Speed, sound and a graphics card were not
+tested there. The Windows kit starts, but the game was not built from a disc on Windows yet.
+
 This is an **early version**. A script played it on macOS (Apple Silicon), steering by reading the ship's place in the memory; no
 person has played it yet, and a real controller is not tested. Tell us how far you get: [open an issue](https://github.com/BenGlut/Wipeout3Recomp/issues) with your
 system and the place in the game.
