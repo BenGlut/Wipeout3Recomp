@@ -1,0 +1,48 @@
+#!/bin/bash
+# player.sh <kit.zip> <new folder> <setup|play> [route mode]: what a new player does with the kit, in a hidden window and silent.
+#   setup  unzip the kit into an empty folder, open the program, click Check tools, then Generate & rebuild (SETUP_CLICKS="x,y x,y" to override;
+#          "none" = only a picture of the window) and wait until the built game opens by itself
+#   play   open the program the setup built, press PLAY, then run tools/run/route.py <route mode>
+# The setup gets the PATH of a terminal (~/.local/bin, Homebrew) on top of a login shell's: where this machine keeps cmake and ninja.
+# Heavy. The new folder goes under remote/, which git and shared/remote.sh leave alone.
+source "$(dirname "$0")/env.sh"; Z="$1"; K="$2"; L="$W/logs/player"; mkdir -p "$L" logs/shots; CUE="$(ls "$W"/ISO/*.cue | head -1)"
+EXE=Wipeout_3_Special_Edition
+export SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy PSX_VSYNC=0
+R=""; trap '[ -n "$R" ] && kill $R 2>/dev/null' EXIT
+listening() { lsof -nP -iTCP:4387 -sTCP:LISTEN >/dev/null 2>&1; }
+case "$3" in
+setup)
+  Z="$(cd "$(dirname "$Z")" && pwd)/$(basename "$Z")"; [ -e "$K" ] && { echo "$K exists"; exit 2; }
+  mkdir -p "$K" && unzip -q "$Z" -d "$K" || exit 1; K="$(cd "$K" && pwd)"; echo "zip $(shasum -a 256 "$Z" | cut -c1-16)"; cd "$K" || exit 1
+  echo "VERSION $(cat VERSION)"; T=$(date +%s)
+  if [ -z "$SETUP_CLICKS" ]; then                # where to click depends on the window's size, which depends on the machine's screen
+    LNG_TEST_HIDDEN=1 LNG_SCRIPT="wait:60;shot:$L/probe.png;quit" zsh -lc 'exec ./$0 --disc "$1"' "$EXE" "$CUE" > "$L/probe.log" 2>&1
+    size="$("$PY" -c 'import struct,sys; print("%dx%d" % struct.unpack(">II", open(sys.argv[1],"rb").read()[16:24]))' "$L/probe.png")"; echo "window $size"
+    case "$size" in                               # Check tools, then Generate & rebuild
+      1100x880) SETUP_CLICKS="323,548 366,766" ;; 1016x812) SETUP_CLICKS="281,514 324,766" ;;
+      *) echo "FAILED: no click positions for a window of $size: add them here (see $L/probe.png)"; exit 1 ;;
+    esac
+  fi
+  [ "$SETUP_CLICKS" = none ] && SETUP_CLICKS=""
+  S="wait:120;shot:$L/setup1.png"; n=1; for c in $SETUP_CLICKS; do n=$((n+1)); S="$S;click:$c;wait:600;shot:$L/setup$n.png"; done
+  if [ -n "$SETUP_CLICKS" ]; then S="$S;wait:54000"; else S="$S;quit"; fi
+  env -i PSX_VSYNC=0 SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy HOME="$HOME" USER="$USER" TERM=xterm TMPDIR="$TMPDIR" LNG_TEST_HIDDEN=1 LNG_SCRIPT="$S" CUE="$CUE" EXE="$EXE" \
+    zsh -lc 'export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"; echo "python3: $(python3 --version)"; which cmake ninja clang; exec ./$EXE --disc "$CUE"' > "$L/setup.log" 2>&1 & R=$!
+  [ -z "$SETUP_CLICKS" ] && { wait $R; R=""; tail -3 "$L/setup.log" | cut -c1-200; exit 0; }
+  for i in $(seq 480); do
+    sleep 5; grep -q "game config .*build-release" "$L/setup.log" && break; kill -0 $R 2>/dev/null || break
+    [ "$i" = 36 ] && [ ! -d build-release ] && { echo "nothing is being built after 3 minutes: see $L/setup*.png"; break; }
+  done
+  sleep 10
+  grep -q "game config .*build-release" "$L/setup.log" || { echo "FAILED: the game's window did not open"; tail -8 "$L/setup.log" | cut -c1-300; exit 1; }
+  echo "built, and the game's window opened by itself: $(( $(date +%s) - T )) s"; head -1 "$L/setup.log"; ls -la build-release/$EXE; du -sh .
+  pkill -f "$K/build-release/"; exit 0 ;;
+play)
+  K="$(cd "$K" && pwd)"; listening && { echo "port 4387 is in use"; exit 1; }
+  ( cd "$K/build-release" && PSX_DEBUG_SERVER=1 PSX_X_INPUT_INJECT_FULL=1 LNG_TEST_HIDDEN=1 LNG_SCRIPT="wait:60;shot:$L/launcher.png;play" \
+      exec ./$EXE --hidden-window --debug-port 4387 --disc "$CUE" --memcard-dir "$K/saves-player" ) > "$L/play.log" 2>&1 & R=$!
+  for _ in $(seq 240); do listening && break; kill -0 $R 2>/dev/null || break; sleep 0.5; done
+  CARD_DIR="$K/saves-player" "$PY" tools/run/route.py "${4:-race}"; c=$?
+  grep -v 'overflow dropped' "$L/play.log" | tail -5 | cut -c1-300; exit $c ;;
+*) sed -n 2,6p "$0"; exit 2 ;;
+esac

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""route.py <save|load|manual|race|capture>: the routes of Wipeout 3, waiting on the screen number in the memory. Pictures in logs/shots.
+"""route.py <save|load|manual|race|soak|capture>: the routes of Wipeout 3, waiting on the screen number in the memory. Pictures in logs/shots.
 save: change one thing in the game, audio and video setups, then LOAD / SAVE.  load: after a restart, look at the three screens.
 race: single race, first league, class, track and team, then the pilot (pilot.py) until the race is over.
+soak: races one after the other for SOAK_MIN (30) minutes.
 manual: ask for the load by hand.  capture: copies of the memory during a race, in logs/ram."""
 import os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from steps import *
-from pilot import drive
+from pilot import drive, position, restart
 
 SCREEN = 0x801757B0                     # the menu's screen number, found by comparing memory copies of five screens
 MAIN, CLASS, TRACK, OPTIONS, GAME, AUDIO, VIDEO = 3, 4, 5, 11, 12, 16, 17
@@ -121,6 +122,17 @@ elif mode == 'race':
     for i in range(6):
         if screen() == MAIN: break
         press('CROSS'); look(f'after{i}', 250)
+elif mode == 'soak':                                                 # race after race, for SOAK_MIN minutes of the clock
+    to_grid(); grid = position(); racing = screen(); minutes = float(os.environ.get('SOAK_MIN', 30))
+    f0, t0 = frame(), time.time(); races = 0
+    while True:
+        put(1, 'CROSS'); drive(racing, screen); races += 1
+        o = call('audio_stats').get('out', {}); m = call('dispatch_stats').get('miss_total')
+        say(f'race {races} done', f'{(frame() - f0) / (time.time() - t0):.2f} VBlanks a second since the start, underruns', o.get('underruns'), 'unknown', m)
+        look(f'soak{races}', 300)
+        if time.time() - t0 >= minutes * 60: break
+        restart(grid)
+    say(f'soak: {(time.time() - t0) / 60:.1f} minutes, {races} races')
 else:
     sys.exit(__doc__)
 report()

@@ -4,11 +4,25 @@ The game keeps the track as a looped list of 64-byte sections (next pointer at 1
 team in a fixed record: a pointer to its section, and before it its position and its forward and right axes (length 4096).
 Found on SCES-02845 by comparing copies of the memory of a moving ship."""
 import math, struct, time
-from steps import call, fail, frame, put, ram, say, shot
+from steps import call, fail, frame, frames, put, ram, say, shot
 
 SHIP = 0x801F5ED0                                   # the pointer to the section the player's ship is in
 POS, FORWARD, RIGHT = -0xC4, -0xB4, -0xA4           # three int32 each, before that pointer
 AHEAD, DEAD = 5, 0.06                               # sections looked ahead; angle (radians) left without a press
+
+
+def position():
+    """Where the player's ship is."""
+    return struct.unpack('<3i', ram(SHIP + POS, 12))
+
+
+def restart(grid, presses=10):
+    """After a finished race: Cross through the results (a new record asks for a name) to [restart race], until the ship stands on
+    the grid again. `grid` is position() taken there before the first start."""
+    for i in range(presses):
+        put(1, 'CROSS'); frames(6); put(1); frames(300)
+        if math.dist(position(), grid) < 600: say('pilot', 'on the grid again after', i + 1, 'presses'); return
+    fail(f'the race did not start again after {presses} presses of Cross')
 
 
 def drive(racing, screen, laps=2, limit=900, every=15):
