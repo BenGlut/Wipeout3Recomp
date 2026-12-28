@@ -37,8 +37,12 @@ windows = "not tested"
 linux = "not tested"
 
 [[status]]
-area = "The whole game"
+area = "Menus and a race"
+state = "Played by a script on a Mac mini (M4): language menu, title, menus, a single race at full speed with music and sounds"
+
+[[status]]
+area = "Memory card, two players, the five languages"
 state = "Not tested yet"
 
 [[known_issues]]
-text = "Not built or played yet."
+text = "Not released yet."

@@ -2,6 +2,7 @@
 
 Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the player, PATCH for corrections only.
 
-## 0.0.1 - not released
+## 0.1.0 - not released
 
-- Project folder and settings. Nothing was built or played.
+- The game starts, shows its menus and runs a race on macOS, with the free OpenBIOS.
+- The menus of the game, which are unpacked from the disc while it runs, are translated ahead of time.
