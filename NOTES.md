@@ -58,6 +58,8 @@
 - The film (`tools/run/film.py`): 30 s of a race at 4x, 2032x1024, its sound taken while the pictures are made (BB8, 2026-12-28: 49.75
   VBlanks/s at normal speed, 0 sound gaps, 0 unknown, 738 MB). The same buttons played again from the same save state do NOT end on the
   same picture in this game, so a second play cannot give the sound. Not looked into yet.
+- The kit of 1e6a2ab (first-version texts), SKYNET, 2026-12-28: from the zip to the game's window in 118 s; one race with that build: 2nd of
+  12 in 1:47.36, 49.7 VBlanks/s over the whole race, 0 sound gaps, 0 unknown, 898,568 interpreted instructions.
 - After a race: results, then on a new record the name, one letter of the default name a press of Cross, then [restart race] / exit game / view replay.
 
 ## HD textures (plan, rule C73)
