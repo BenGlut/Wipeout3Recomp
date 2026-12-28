@@ -19,8 +19,11 @@
 - Copy protection: no sign of LibCrypt. The program never moves anything to or from COP0 r3, where the first release (SCES-01909) builds
   its value and uses it on the track data.
 - The track files exist in two sets with the same names. The code at 0x80111CC0 picks the folder (`c:\wipeoutc` or `c:\wipeout3`) and the prefix:
-  `trackm` when the word at 0x8018AE94 is not zero, else `tracks`. Read in the code, not seen in the game yet: `WIPEOUTC/` is the classic league
-  of the menu, `TRACKM` the split screen (two players).
+  `trackm` when the word at 0x8018AE94 is not zero, else `tracks`. The folder is `c:\wipeoutc` when the byte at 0x8018AE42 is not zero (read in
+  the code; 0 in a first-league single race). Guess, not checked: `WIPEOUTC/` is a second set of leagues or tracks, `TRACKM` the split screen.
+- In a race the track is a looped list of 64-byte sections (289 on the first track, from 0x800713DC): previous at 8, next at 12, centre x, y, z
+  at 16. The player's ship (default team) keeps a pointer to its section at 0x801F5ED0; before it, its position (-0xC4), forward axis (-0xB4)
+  and right axis (-0xA4). Ship records are 0x16C bytes apart. `tools/run/pilot.py` steers with this.
 
 - The overlay loads inside the program, so `[runtime] overlay_region_floor` in `game.toml` is 0xBF800.
 

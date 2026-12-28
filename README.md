@@ -17,7 +17,7 @@ A script played these on a Mac mini (M4), from a build made on that machine. No 
 | | |
 |---|---|
 | **Start** | The language menu, the title and the menus, with the free OpenBIOS: no BIOS file to find |
-| **Race** | A single race on the first track, at the speed of the European disc, with its music and sounds and no gap. The script only holds the thrust, so the race ended with the ship destroyed, not on the finish line |
+| **Race** | A single race on the first track finished (2 laps, 1:51, 6th of 12, the game's own record screen), at the speed of the European disc, with its music and sounds and no gap. The script steers by reading the ship's place in the memory |
 | **Memory card** | Settings changed, saved, and found again after a restart |
 | **Two players on a split screen** | Not tested yet |
 | **Languages** | The menu offers English, French, German, Spanish and Italian; only the menu to choose them was looked at |

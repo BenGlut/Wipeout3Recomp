@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """route.py <save|load|manual|race|capture>: the routes of Wipeout 3, waiting on the screen number in the memory. Pictures in logs/shots.
 save: change one thing in the game, audio and video setups, then LOAD / SAVE.  load: after a restart, look at the three screens.
-race: single race, first league, class, track and team, then hold the thrust until the race is over.
+race: single race, first league, class, track and team, then the pilot (pilot.py) until the race is over.
 manual: ask for the load by hand.  capture: copies of the memory during a race, in logs/ram."""
 import os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from steps import *
+from pilot import drive
 
 SCREEN = 0x801757B0                     # the menu's screen number, found by comparing memory copies of five screens
 MAIN, CLASS, TRACK, OPTIONS, GAME, AUDIO, VIDEO = 3, 4, 5, 11, 12, 16, 17
@@ -18,7 +19,7 @@ def down(n):
     for _ in range(n): press('DOWN', after=40)
 def card():
     """The files on the first memory card, as its directory names them."""
-    d = open(os.path.join(W, 'saves-test', 'card1.mcd'), 'rb').read()
+    d = open(os.path.join(os.environ.get('CARD_DIR') or os.path.join(W, 'saves-test'), 'card1.mcd'), 'rb').read()
     return [d[128 * i + 10:128 * i + 30].split(b'\0')[0].decode() for i in range(1, 16) if d[128 * i] == 0x51]
 
 
@@ -111,17 +112,15 @@ elif mode == 'capture':                                              # memory co
     put(1)
 elif mode == 'race':
     to_grid()
-    racing = screen()
+    racing = screen(); f0, t0 = frame(), time.time()
     put(1, 'CROSS')
-    for i in range(3): frames(150); dump(f'race{i}')                 # for finding the ship in the memory
-    away = 0
-    for i in range(60):
-        f0, t0 = frame(), time.time(); frames(500); rate = (frame() - f0) / (time.time() - t0)
-        say(f'race{i:02d}', 'screen', screen(), f'{rate:.1f} VBlanks a second'); shot(f'race{i:02d}')
-        away = away + 1 if screen() != racing else 0
-        if away >= 2: break
-        put(1, 'CROSS')
-    put(1); look('after', 300); press('CROSS'); look('after-cross', 300)
+    drive(racing, screen)
+    say(f'{(frame() - f0) / (time.time() - t0):.1f} VBlanks a second over the whole race')
+    look('finished', 300); press('CROSS'); look('record', 300)
+    down(1); press('CROSS'); look('after-name', 300)                 # [exit] of the record's name entry
+    for i in range(6):
+        if screen() == MAIN: break
+        press('CROSS'); look(f'after{i}', 250)
 else:
     sys.exit(__doc__)
 report()
