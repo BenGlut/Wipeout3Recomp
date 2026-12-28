@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""route.py <save|load|race>: the routes of Wipeout 3, waiting on the screen number in the memory. Pictures in logs/shots.
+"""route.py <save|load|manual|race|capture>: the routes of Wipeout 3, waiting on the screen number in the memory. Pictures in logs/shots.
 save: change one thing in the game, audio and video setups, then LOAD / SAVE.  load: after a restart, look at the three screens.
-race: single race, first league, class, track and team, then hold the thrust until the race is over."""
+race: single race, first league, class, track and team, then hold the thrust until the race is over.
+manual: ask for the load by hand.  capture: copies of the memory during a race, in logs/ram."""
 import os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from steps import *
@@ -53,6 +54,14 @@ def leave(lines):
     if screen() != OPTIONS: fail(f'[EXIT] did not come back to the options: screen {screen()}')
 
 
+def to_grid():
+    main_menu(); press('CROSS'); look('league'); press('CROSS'); look('class')
+    if screen() != CLASS: fail(f'not on the class screen: {screen()}')
+    press('CROSS'); look('track')
+    if screen() != TRACK: fail(f'not on the track screen: {screen()}')
+    press('CROSS'); look('team'); press('CROSS'); look('loading', 100); look('grid', 900)
+
+
 def settings(tag):
     for what, name in ((GAME, 'game'), (AUDIO, 'audio'), (VIDEO, 'video')):
         open_item(what, f'{tag}-{name}'); back_to_options()
@@ -94,12 +103,14 @@ elif mode == 'manual':                                               # after the
         if screen() != OPTIONS: press('TRIANGLE'); frames(200)
     if screen() != OPTIONS: fail(f'not in the options: {screen()}')
     at = ITEM['loadsave']; settings('after'); print('card:', card(), flush=True)
+elif mode == 'capture':                                              # memory copies of a ship going straight, then turning
+    to_grid(); dump('grid'); put(1, 'CROSS'); frames(250)
+    for i in range(3): dump(f'go{i}'); shot(f'go{i}'); frames(40)
+    put(1, 'CROSS+LEFT')
+    for i in range(3): frames(20); dump(f'left{i}'); shot(f'left{i}')
+    put(1)
 elif mode == 'race':
-    main_menu(); press('CROSS'); look('league'); press('CROSS'); look('class')
-    if screen() != CLASS: fail(f'not on the class screen: {screen()}')
-    press('CROSS'); look('track')
-    if screen() != TRACK: fail(f'not on the track screen: {screen()}')
-    press('CROSS'); look('team'); press('CROSS'); look('loading', 100); look('grid', 900)
+    to_grid()
     racing = screen()
     put(1, 'CROSS')
     for i in range(3): frames(150); dump(f'race{i}')                 # for finding the ship in the memory
