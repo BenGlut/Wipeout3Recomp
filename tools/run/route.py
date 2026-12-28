@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""route.py <save|load|manual|race|soak|capture>: the routes of Wipeout 3, waiting on the screen number in the memory. Pictures in logs/shots.
+"""route.py <save|load|manual|race|soak|music|capture>: the routes of Wipeout 3, waiting on the screen number in the memory. Pictures in logs/shots.
 save: change one thing in the game, audio and video setups, then LOAD / SAVE.  load: after a restart, look at the three screens.
 race: single race, first league, class, track and team, then the pilot (pilot.py) until the race is over.
 soak: races one after the other for SOAK_MIN (30) minutes.
@@ -133,6 +133,16 @@ elif mode == 'soak':                                                 # race afte
         if time.time() - t0 >= minutes * 60: break
         restart(grid)
     say(f'soak: {(time.time() - t0) / 60:.1f} minutes, {races} races')
+elif mode == 'music':                                                # 6 s of a race's sound, for music_check.py. Needs build-measure.
+    to_grid(); put(1, 'CROSS'); frames(900)
+    d = os.path.join(W, 'logs', 'music'); os.makedirs(d, exist_ok=True); N = 6 * 44100
+    def tap(t, start, n): return call('audio_wav', tap=t, path=f'{d}/tap{t}.wav', start=str(start), count=str(n))
+    for t in (0, 1):
+        r = tap(t, 0, 1)
+        if not r.get('ok'): fail(f'no sound capture in this build: {r}')
+        print('tap', t, tap(t, r['tap_total'] - N, N), flush=True)
+    st = call('spu_status'); print('volumes', {k: st.get(k) for k in ('main_l', 'main_r', 'cd_l', 'cd_r')})
+    put(1)
 else:
     sys.exit(__doc__)
 report()

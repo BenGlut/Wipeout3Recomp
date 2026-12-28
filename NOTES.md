@@ -52,6 +52,9 @@
   and Python on the PATH of the session that opens it. The buttons' places depend on the window's size, 1100x880 or 1016x812 on the minis.
 - Settings saved and found after a restart. 32.4 minutes, 13 races: 49.75 VBlanks a second (the engine's PAL pace), 0 sound gaps, 0 unknown code,
   357,381 instructions in the interpreter.
+- Music (CD audio): 6 s of a race, received from the drive, are track 12 of the disc (likeness 1.0000) at 0.578 = 74/128, the drive volume the
+  game sets: -14.2 dBFS on the disc, -18.9 received, -24.4 at the output with the effects (`route.py music` in `build-measure/`, then
+  `music_check.py`).
 - After a race: results, then on a new record the name, one letter of the default name a press of Cross, then [restart race] / exit game / view replay.
 
 ## HD textures (plan, rule C73)
