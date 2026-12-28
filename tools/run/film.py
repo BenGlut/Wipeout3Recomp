@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""film.py <folder>: 30 seconds of the first race, one picture for every picture of the disc (frames/f0000.png and up), its sound
-(sound.wav), stills of the menus and take.txt. The race is played from a save state picture by picture, the pilot steering; the sound is
-the one the game made during these pictures. Start it through run.sh on build-measure/ with PSX_X_DEBUG_PAUSE=1 (the step commands);
-IR=4x draws at four times the console's resolution, and then the same buttons at normal speed measure speed, sound gaps and memory."""
-import os, struct, subprocess, sys, time, wave
+"""film.py <folder>: 30 seconds of the first race from just after the countdown, twice from the same save state with the same buttons:
+with the HD textures (hd/f0000.png and up, sound.wav) and without (off/f0000.png and up), stills of the menus and take.txt.
+The pilot steers the first play picture by picture; the second repeats its buttons and must put the ship at the same place at every
+picture. Start it with GAME_HD=<pack> IR=4x PSX_X_DEBUG_PAUSE=1 PSX_DITHERING=0 tools/run/run.sh build-measure (the step commands
+and the sound capture; the console's dithering off, a choice of the launcher)."""
+import math, os, struct, sys, time, wave
 from steps import *
-from pilot import steer
+from pilot import position, steer
 
 SCREEN = 0x801757B0
 NEED = 30 * 50
-OUT = os.path.abspath(sys.argv[1]); os.makedirs(f'{OUT}/frames', exist_ok=True)
+OUT = os.path.abspath(sys.argv[1]); os.makedirs(f'{OUT}/hd', exist_ok=True); os.makedirs(f'{OUT}/off', exist_ok=True)
 IR = os.environ.get('IR', ''); SHOT = 'screenshot_hires' if IR else 'screenshot_file'
 
 
@@ -23,7 +24,10 @@ for name, want in (('league', 43), ('class', 4), ('track', 5)):
     press('CROSS'); frames(200); still(f'still-{name}')
     if screen() != want: fail(f'not on the {name} screen: {screen()}')
 press('CROSS'); frames(200); still('still-team'); press('CROSS'); frames(1000)
-put(1, 'CROSS'); frames(120)                                    # the thrust through the countdown
+grid = position(); put(1, 'CROSS'); end = time.time() + 60          # the thrust through the countdown, until the ship has left the grid
+while math.dist(position(), grid) < 300:
+    if time.time() > end: fail('the race never started')
+    frames(5)
 
 
 def state(op):
@@ -55,53 +59,68 @@ def step(n):
     if not call('step', frames=n, wait=True).get('ok'): fail('no step')
 
 
+def hd(**kw):
+    r = call('hd_textures', **kw)
+    if not r.get('ok'): fail(f'hd_textures: {r}')
+    return r
+
+
+def share(a, b):
+    q = b['draw_queries'] - a['draw_queries']
+    return (b['applied_draws'] - a['applied_draws']) / q if q else 0.0
+
+
+def shot_to(folder, at):
+    if not call(SHOT, path=f'{OUT}/{folder}/f{at:04d}.png').get('ok'): fail('no picture')
+
+
 r = call('pause')
 if not r.get('ok'): fail(f'no pause (PSX_X_DEBUG_PAUSE=1 is missing): {r}')
+if not hd().get('active'): fail('no HD pack is active')
+a = hd(); step(50); live = share(a, hd())
 state('save'); state('load'); step(100)                        # the first load in a run of the program does not replay the same
+a = hd(); step(50); loaded = share(a, hd())
+say(f'HD share of the draws: {live:.2f} while playing, {loaded:.2f} after a save state is loaded')
+kept = loaded >= 0.9 * live                                    # else the HD play starts from here without loading
+if kept: state('load')
+else: state('save')
 
-# first play: the pilot steers, picture by picture; the buttons are kept as runs of [buttons, pictures]
-state('load'); runs = []; first = tap()
+runs = []; where = []; first = tap(); a = hd()
 for at in range(NEED):
     now = steer()
     if now is None: fail('the ship is gone')
-    b = buttons(now[0])
-    if runs and runs[-1][0] == b: runs[-1][1] += 1
-    else: runs.append([b, 1])
-    hold(b); step(1)
-    if not call(SHOT, path=f'{OUT}/frames/f{at:04d}.png').get('ok'): fail('no picture')
-    if at % 250 == 0: say('picture', at, 'screen', screen())
-
-# the sound of the same play: the sound chip's output is made as the game runs, step by step (a second play of the same buttons does not
-# end on the same picture in this game, so it cannot give the sound)
-last = tap()
+    b = buttons(now[0]); runs.append(b)
+    hold(b); step(1); where.append(position()); shot_to('hd', at)
+    if at % 250 == 0: say('HD picture', at, 'screen', screen())
+with_hd = share(a, hd()); last = tap()
 r = call('audio_wav', path=f'{OUT}/sound.wav', tap=0, start=str(first), count=str(last - first))
 if not r.get('ok'): fail(f'no sound: {r}')
-w = wave.open(f'{OUT}/sound.wav'); pcm = w.readframes(w.getnframes())
+
+hd(replacements=0)                                             # the same race again with the original textures
+if not kept: state('load'); step(100)
+state('load'); a = hd(); far = 0.0
+for at, b in enumerate(runs):
+    hold(b); step(1); far = max(far, math.dist(position(), where[at])); shot_to('off', at)
+    if at % 250 == 0: say('original picture', at, 'ship', round(far), 'units from the HD play at most')
+without = share(a, hd())
+w_ = wave.open(f'{OUT}/sound.wav'); pcm = w_.readframes(w_.getnframes())
 holes = sum(1 for i in range(0, len(pcm) - 1764, 1764) if not any(pcm[i:i + 1764]))     # hundredths of a second of pure silence
-speed = 'not measured here'
-if IR:                                                          # the same at normal speed, the game running by itself
-    def gaps(): return call('audio_stats').get('out', {}).get('underruns')
-    pid = subprocess.run(['lsof', '-nP', '-iTCP:4387', '-sTCP:LISTEN', '-t'], capture_output=True, text=True).stdout.split()[0]
-    def rss(): return int(subprocess.run(['ps', '-o', 'rss=', '-p', pid], capture_output=True, text=True).stdout or 0) // 1024
-    state('load'); call('continue'); f0, t0, g0, most = frame(), time.time(), gaps(), rss(); at = f0
-    for b, n in runs:
-        hold(b); at += n
-        while frame() < at: time.sleep(0.005)
-        most = max(most, rss())
-    f1, t1 = frame(), time.time()
-    speed = f'at normal speed: {f1 - f0} VBlanks in {t1 - t0:.1f} s = {(f1 - f0) / (t1 - t0):.2f} a second, {gaps() - g0} sound gaps, memory {most} MB at most'
 call('continue')
 miss = call('dispatch_stats').get('miss_total')
-w, h = struct.unpack('>II', open(f'{OUT}/frames/f0000.png', 'rb').read()[16:24])
+w, h = struct.unpack('>II', open(f'{OUT}/hd/f0000.png', 'rb').read()[16:24])
 os.remove(f'{OUT}/one.wav')
 open(f'{OUT}/take.txt', 'w').write(f'''Wipeout 3 Special Edition (Europe) on macOS
-pictures: {NEED}, one for every picture of the disc (50 a second), {w}x{h}, internal resolution {IR or "native"}
-sound: 44100 Hz stereo, {(last - first) / 44100:.2f} s, taken while the pictures were made; {holes} hundredths of a second are pure silence
-a single race on the first track, from the countdown; steered by a script that reads the ship's place in the memory, not by a person
-speed: {speed}
+pictures: {NEED} with the HD textures (hd/) and {NEED} with the original ones (off/), 50 a second, taken at {w}x{h}, internal resolution {IR or "native"}
+the same race: same save state, same buttons; the ship is at most {far:.0f} units from its place in the other play at the same picture
+HD share of the draws: {with_hd:.0%} in the HD play, {without:.0%} in the other
+dithering: off (launcher setting), both plays
+sound: 44100 Hz stereo, {(last - first) / 44100:.2f} s, of the HD play; {holes} hundredths of a second are pure silence
+a single race on the first track, from just after the countdown; steered by a script that reads the ship's place in the memory, not by a person
 unknown dispatches: {miss}
 ''')
 print(open(f'{OUT}/take.txt').read())
 if miss != 0: fail('code was called that nobody translated')
 if not 29.8 < (last - first) / 44100 < 30.4 or holes > 20: fail('the sound is not the 30 seconds of this play')
+if with_hd < 0.5 or without > 0: fail('the two plays are not one with HD and one without')
+if far > 100: fail('the two plays are not the same race')
 print('FILM OK')
