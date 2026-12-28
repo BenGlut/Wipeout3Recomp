@@ -144,15 +144,25 @@ elif mode == 'race':
         press('CROSS'); look(f'after{i}', 250)
 elif mode == 'soak':                                                 # race after race, for SOAK_MIN minutes of the clock
     to_grid(); grid = position(); racing = screen(); minutes = float(os.environ.get('SOAK_MIN', 30))
+    def sound():                                                     # rule C46: the seconds of sound the device took, and what was in it
+        a = call('audio_stats'); taps = {x['name']: x for x in a['taps']}; h = taps['host']
+        return a['out'], h['frames'] / h['rate'], h['audible'], taps['spu_out']['audible']
+    out, s0, _, _ = sound(); u0 = out.get('underruns'); say('sound device', out.get('mode'), 'active', out.get('active'), out.get('host_rate'), 'Hz, underruns', u0)
     f0, t0 = frame(), time.time(); races = 0
     while True:
-        put(1, 'CROSS'); drive(racing, screen); races += 1
-        o = call('audio_stats').get('out', {}); m = call('dispatch_stats').get('miss_total')
-        say(f'race {races} done', f'{(frame() - f0) / (time.time() - t0):.2f} VBlanks a second since the start, underruns', o.get('underruns'), 'unknown', m)
+        frames(1500)                                                 # 30 s on the grid: a race won offers the next one, not [restart race]
+        out, s, _, _ = sound()
+        if not races and (s - s0) < 0.9 * (time.time() - t0): fail(f'the sound device took {s - s0:.1f} s of sound in {time.time() - t0:.1f} s')
+        a = hd(); put(1, 'CROSS'); drive(racing, screen); races += 1
+        tell(f'soak{races}', a, hd())
+        out, s, audible, made = sound(); m = call('dispatch_stats').get('miss_total')
+        say(f'race {races} done', f'{(frame() - f0) / (time.time() - t0):.2f} VBlanks a second since the start, underruns', out.get('underruns'),
+            f'unknown {m}, sound taken {(s - s0) / (time.time() - t0):.3f} of the time, audible made {made} heard {audible}')
         look(f'soak{races}', 300)
         if time.time() - t0 >= minutes * 60: break
         restart(grid)
-    say(f'soak: {(time.time() - t0) / 60:.1f} minutes, {races} races')
+    say(f'soak: {(time.time() - t0) / 60:.1f} minutes, {races} races, underruns {out.get("underruns") - u0}, mode {out.get("mode")}',
+        'interpreted', call('dirty_ram_stats').get('insns_run'))
 elif mode == 'music':                                                # 6 s of a race's sound, for music_check.py. Needs build-measure.
     to_grid(); put(1, 'CROSS'); frames(900)
     d = os.path.join(W, 'logs', 'music'); os.makedirs(d, exist_ok=True); N = 6 * 44100

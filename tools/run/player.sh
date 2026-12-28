@@ -4,11 +4,13 @@
 #          "none" = only a picture of the window) and wait until the built game opens by itself
 #   play   open the program the setup built, press PLAY in its launcher, then run tools/run/route.py <route mode>. PSX_HIDDEN_WINDOW=1 hides the
 #          window and leaves the launcher in place: --hidden-window would skip it, and LNG_SCRIPT is then ignored without a word (rule C57).
+#          PLAYER_HD=1: HD textures switched on first, so PLAY makes the pack from the disc (Real-ESRGAN copied from another folder of
+#          this machine). GAME_AUDIO=coreaudio: the computer's real sound device, the game's volume set to 0 (rule C46).
 # The setup gets the PATH of a terminal (~/.local/bin, Homebrew) on top of a login shell's: where this machine keeps cmake and ninja.
 # Heavy. The new folder goes under remote/, which git and shared/remote.sh leave alone.
 source "$(dirname "$0")/env.sh"; Z="$1"; K="$2"; L="$W/logs/player"; mkdir -p "$L" logs/shots; CUE="$(ls "$W"/ISO/*.cue | head -1)"
 EXE=Wipeout_3_Special_Edition
-export SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy PSX_VSYNC=0
+export SDL_AUDIO_DRIVER="${GAME_AUDIO:-dummy}" SDL_AUDIODRIVER="${GAME_AUDIO:-dummy}" PSX_VSYNC=0
 R=""; trap '[ -n "$R" ] && kill $R 2>/dev/null' EXIT
 listening() { lsof -nP -iTCP:4387 -sTCP:LISTEN >/dev/null 2>&1; }
 case "$3" in
@@ -40,12 +42,29 @@ setup)
   pkill -f "$K/build-release/"; exit 0 ;;
 play)
   K="$(cd "$K" && pwd)"; listening && { echo "port 4387 is in use"; exit 1; }
+  M="$K/build-release/mods"
+  if [ -n "${PLAYER_HD:-}" ]; then
+    G="$(find "$HOME/RecompWorker" "$W/build-release" -name realesrgan-ncnn-vulkan -type f 2>/dev/null | grep -v "$K/" | head -1)"
+    [ -n "$G" ] || { echo "FAILED: no copy of Real-ESRGAN on this machine"; exit 1; }
+    C="$M/cache/wipeout3-hd/realesrgan-ncnn-vulkan-20220424"; mkdir -p "$(dirname "$C")"; [ -d "$C" ] || cp -R "$(dirname "$G")" "$C"
+    [ -f "$M/state.toml" ] || { mkdir -p "$M"; echo 'format_version = 2' > "$M/state.toml"; }
+    grep -q 'wipeout3.hd-textures' "$M/state.toml" || printf '\n[[package]]\nid = "wipeout3.hd-textures"\n\n[[feature]]\npackage_id = "wipeout3.hd-textures"\nid = "hd-textures"\nenabled = true\n' >> "$M/state.toml"
+  fi
+  [ "${GAME_AUDIO:-dummy}" = dummy ] || "$PY" - "$K/build-release/settings.toml" <<'P'
+import os, re, sys
+p = sys.argv[1]; s = open(p).read() if os.path.exists(p) else ''
+if not re.search(r'(?m)^\[audio\]', s): s += '\n[audio]\n'
+body = re.search(r'(?ms)^\[audio\]\n(.*?)(?=^\[|\Z)', s); kept = ''.join(l for l in body[1].splitlines(True) if not l.startswith('volume'))
+open(p, 'w').write(s[:body.start(1)] + 'volume = 0\n' + kept + s[body.end(1):])
+P
   ( cd "$K/build-release" && PSX_HIDDEN_WINDOW=1 PSX_DEBUG_SERVER=1 PSX_X_INPUT_INJECT_FULL=1 LNG_TEST_HIDDEN=1 LNG_SCRIPT="wait:60;shot:$L/launcher.png;play" \
       exec ./$EXE --debug-port 4387 --disc "$CUE" --memcard-dir "$K/saves-player" ) > "$L/play.log" 2>&1 & R=$!
   for _ in $(seq 1200); do listening && break; kill -0 $R 2>/dev/null || break; sleep 0.5; done
   grep -q "Play requested through the normal button action" "$L/play.log" || { echo "FAILED: the game was not started by PLAY in the launcher"; grep "\[dbg\]" "$L/play.log" | tail -3; exit 1; }
   echo "PLAY pressed in the launcher"
+  : > "$L/rss.txt"; ( while p=$(lsof -nP -t -iTCP:4387 -sTCP:LISTEN | head -1); [ -n "$p" ]; do ps -o rss= -p "$p" >> "$L/rss.txt"; sleep 10; done ) > /dev/null 2>&1 &
   CARD_DIR="$K/saves-player" "$PY" tools/run/route.py "${4:-race}"; c=$?
+  echo "memory at most $(sort -n "$L/rss.txt" | tail -1 | awk '{printf "%d", $1/1024}') MB, $(find "$M" -type f | wc -l | tr -d ' ') files under mods/"
   grep -v 'overflow dropped' "$L/play.log" | tail -5 | cut -c1-300; exit $c ;;
 *) sed -n 2,6p "$0"; exit 2 ;;
 esac
