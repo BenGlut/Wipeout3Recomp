@@ -23,3 +23,5 @@ for i, s in enumerate(sys.argv[1].split()):
         b, _, p = s.partition('@'); put(int(p or 1), 0xFFFF & ~(1 << BIT[b])); frames(6); put(int(p or 1), 0xFFFF); frames(20)
     if not s.startswith('ram:'): picture(f'{W}/logs/walk/{i:02d}-{s.replace("@", "-")}.png')
     print(i, s, 'frame', call('frame')['frame'], flush=True)
+print('unknown dispatches:', call('dispatch_stats'))
+d = call('dirty_ram_stats'); print('interpreter:', d.get('insns_run'), 'instructions,', d.get('text_exact_mismatches'), 'blocked text calls')

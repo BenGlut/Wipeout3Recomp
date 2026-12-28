@@ -1,0 +1,92 @@
+{
+  "schema": "psxrecomp AOT methods v1",
+  "game_id": "SCES-02845",
+  "_comment": [
+    "The front end (menus) is the sixth member of WIPEOUT3/NFE.PB, LZSS packed. The game unpacks it at 0x800BF800, over zeros and data of the",
+    "program: the program has no code of its own between 0x80088000 and 0x800E0C24 (no jr ra there). The entries are the jal targets of the program",
+    "that fall inside the member. Read in the running game: at the title and in the options the 34,057 words there equal the unpacked member."
+  ],
+  "disc_hashes": {
+    "sha256": "003bdc41068252e791ea7dd99ba1b94814dc48b967e57a7cdc4bf6e1cf4cb1e9"
+  },
+  "cross_image_call_roots": true,
+  "images": [
+    {
+      "method": "indexed_lzss_members",
+      "file": "WIPEOUT3/NFE.PB",
+      "count_offset": "0x50",
+      "table_offset": "0x58",
+      "alignment": 4,
+      "count": 6,
+      "lzss": {
+        "position_bits": 13,
+        "length_bits": 4,
+        "min_match": 3,
+        "initial_position": 1
+      },
+      "members": [
+        {
+          "index": 5,
+          "load_addr": "0x800BF800",
+          "decoded_sha256": "fb14a4eab0dd19c983bc04db0ec224483bf15e95416e9c3b4a252931f6b7e4f3",
+          "entries": [
+            "0x800BF800",
+            "0x800BFC90",
+            "0x800C0000",
+            "0x800C0040",
+            "0x800C0404",
+            "0x800C05B0",
+            "0x800C0808",
+            "0x800C080C",
+            "0x800C0C08",
+            "0x800C0CC8",
+            "0x800C1004",
+            "0x800C1008",
+            "0x800C140C",
+            "0x800C1800",
+            "0x800C1804",
+            "0x800C1C0C",
+            "0x800C31C0",
+            "0x800C3340",
+            "0x800C3C38",
+            "0x800C407C",
+            "0x800C47B8",
+            "0x800C7BC4",
+            "0x800CF440",
+            "0x800D2D28",
+            "0x800D7004",
+            "0x800DC0B0",
+            "0x800DF694",
+            "0x800DF8A4",
+            "0x800E0220"
+          ]
+        }
+      ],
+      "excluded_members": [
+        {
+          "index": 0,
+          "reason": "the credits, text"
+        },
+        {
+          "index": 1,
+          "reason": "a 192-byte TIM picture"
+        },
+        {
+          "index": 2,
+          "reason": "a 192-byte TIM picture"
+        },
+        {
+          "index": 3,
+          "reason": "a list of 37 TIM pictures, no jr ra"
+        },
+        {
+          "index": 4,
+          "reason": "a list of 181 TIM pictures, no jr ra"
+        }
+      ]
+    }
+  ],
+  "expected_records": 1,
+  "strict_bounds": false,
+  "static_output": "generated/overlays_static.c"
+}

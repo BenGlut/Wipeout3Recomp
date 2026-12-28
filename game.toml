@@ -37,13 +37,13 @@ seeds = "seeds/ghidra_funcs.txt"
 out_dir = "generated"
 strict = true
 
-# Overlays: none. The program is the only file with code (1127 "jr ra" in SCES_028.45, none in the 90 others):
-#   python3 tools/study/scan_code.py "ISO/<track 1>.bin"      (it does not see compressed code: a run has to confirm it)
-# So no overlay_region_floor and no aot/overlays.json.
+# One overlay: the front end, unpacked from WIPEOUT3/NFE.PB at 0x800BF800 (aot/overlays.json). The program has no code of its own there
+# (no jr ra from 0x80088000 to 0x800E0C24), so the floor goes down to it. Its 29 entries are taken out of seeds/ghidra_funcs.txt.
 [runtime]
 window_title = "Wipeout 3 Special Edition Recompiled"
 memcard_dir = "saves"
 overlay_cache = true
+overlay_region_floor = "0xBF800"
 
 [video]
 renderer = "opengl"

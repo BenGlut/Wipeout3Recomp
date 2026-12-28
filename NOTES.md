@@ -10,15 +10,17 @@
 
 ## Code
 
-- One program, `SCES_028.45`, and no other file with code (`tools/study/scan_code.py`; it does not see compressed code).
+- The program `SCES_028.45` and one overlay: the front end (menus), member 5 of `WIPEOUT3/NFE.PB`, LZSS packed, 136,228 bytes, unpacked at
+  0x800BF800 (read in the running game: byte for byte). `aot/overlays.json` has it translated ahead of time. The first study missed it because
+  it is packed. With it translated ahead, a walk through the menus on a Mac mini (M4) ran 14 instructions in the interpreter, 0 unknown code
+  (2026-12-28); before, 43 million in three minutes.
 - Pads: only controller ports 1 and 2 are asked for (7 calls of 0x801203F0, with 0 or 4). Two players on a split screen; 2 to 4 with the
   link cable between consoles.
 - Copy protection: no sign of LibCrypt. The program never moves anything to or from COP0 r3, where the first release (SCES-01909) builds
   its value and uses it on the track data.
 - The track files exist in two sets, `WIPEOUT3/` and `WIPEOUTC/`, with the same names; what chooses between them is not known yet.
 
-- Overlays known ahead go in `aot/overlays.json` (psxrecomp docs/AOT_SHARDING.md); the build takes it when it is there.
-- When one loads below 0x8017C000, the end of the program, `[runtime] overlay_region_floor` in `game.toml` has to be lowered to its address.
+- The overlay loads inside the program, so `[runtime] overlay_region_floor` in `game.toml` is 0xBF800.
 
 ## Data
 
