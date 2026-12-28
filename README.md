@@ -73,9 +73,9 @@
 | | | |
 |:---:|:---:|:---:|
 | <img src="docs/screenshots/menu.jpg" alt="The main menu: single race, time trial, challenge, tournament"> | <img src="docs/screenshots/team.jpg" alt="The choice of the team, with the ship of Feisar"> | <img src="docs/screenshots/race1.jpg" alt="A race: a crane above the track"> |
-| <img src="docs/screenshots/race2.jpg" alt="A race: a long turn beside palm trees"> | <img src="docs/screenshots/race3.jpg" alt="A race: under a bridge"> | <img src="docs/screenshots/race4.jpg" alt="A race: in a blue tunnel"> |
+| <img src="docs/screenshots/race2.jpg" alt="A race: a long turn beside palm trees"> | <img src="docs/screenshots/race3.jpg" alt="A race: across a steel bridge"> | <img src="docs/screenshots/race4.jpg" alt="A race: in a blue tunnel"> |
 
-<p align="center"><sub>Pictures from this port, drawn at four times the console's resolution.</sub></p>
+<p align="center"><sub>Pictures from this port, drawn at four times the console's resolution, with the HD textures on.</sub></p>
 
 ## What works
 
