@@ -55,6 +55,9 @@
 - Music (CD audio): 6 s of a race, received from the drive, are track 12 of the disc (likeness 1.0000) at 0.578 = 74/128, the drive volume the
   game sets: -14.2 dBFS on the disc, -18.9 received, -24.4 at the output with the effects (`route.py music` in `build-measure/`, then
   `music_check.py`).
+- The film (`tools/run/film.py`): 30 s of a race at 4x, 2032x1024, its sound taken while the pictures are made (BB8, 2026-12-28: 49.75
+  VBlanks/s at normal speed, 0 sound gaps, 0 unknown, 738 MB). The same buttons played again from the same save state do NOT end on the
+  same picture in this game, so a second play cannot give the sound. Not looked into yet.
 - After a race: results, then on a new record the name, one letter of the default name a press of Cross, then [restart race] / exit game / view replay.
 
 ## HD textures (plan, rule C73)
