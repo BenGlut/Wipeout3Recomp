@@ -12,12 +12,12 @@ Wipeout 3 Special Edition for the PlayStation (Europe (PAL), disc SCES-02845), t
 
 ## What works
 
-A script played these on a Mac mini (M4), from a build made on that machine. No person has played it yet.
+A script played these on a Mac mini, from the macOS kit set up as a player does (unzip, **Generate & rebuild**). No person has played it yet.
 
 | | |
 |---|---|
 | **Start** | The language menu, the title and the menus, with the free OpenBIOS: no BIOS file to find |
-| **Race** | A single race on the first track finished (2 laps, 1:51, 6th of 12, the game's own record screen), at the speed of the European disc, with its music and sounds and no gap. The script steers by reading the ship's place in the memory |
+| **Race** | 13 single races on the first track, one after the other for 32 minutes, each finished (2 laps, 2nd to 8th of 12), at the speed of the European disc, with music and sounds and no gap. The script steers by reading the ship's place in the memory |
 | **Memory card** | Settings changed, saved, and found again after a restart |
 | **Two players on a split screen** | Not tested yet |
 | **Languages** | The menu offers English, French, German, Spanish and Italian; only the menu to choose them was looked at |

@@ -46,6 +46,14 @@
 - Seen on a Mac mini (2026-12-28): opponents, music volume, sound mode and widescreen correction changed, saved, and all four found again
   after a restart.
 
+## The macOS kit, as a player (SKYNET, 2026-12-28, kit of d2f1516e)
+
+- Unzip, Check tools, Generate & rebuild: 98 s, then the game's window opens by itself (`tools/run/player.sh`). The setup asks for CMake, Ninja
+  and Python on the PATH of the session that opens it. The buttons' places depend on the window's size, 1100x880 or 1016x812 on the minis.
+- Settings saved and found after a restart. 32.4 minutes, 13 races: 49.75 VBlanks a second (the engine's PAL pace), 0 sound gaps, 0 unknown code,
+  357,381 instructions in the interpreter.
+- After a race: results, then on a new record the name, one letter of the default name a press of Cross, then [restart race] / exit game / view replay.
+
 ## HD textures (plan, rule C73)
 
 - `tools/assets/wo3_hdpack.py <disc.cue> --out <pack> [--ai]`, on the shared `dualpass.py`: 3,565 drawings in 2,957 upload blocks, all of 16

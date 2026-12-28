@@ -16,11 +16,12 @@ def position():
     return struct.unpack('<3i', ram(SHIP + POS, 12))
 
 
-def restart(grid, presses=10):
-    """After a finished race: Cross through the results (a new record asks for a name) to [restart race], until the ship stands on
-    the grid again. `grid` is position() taken there before the first start."""
+def restart(grid, presses=24):
+    """After a finished race: Cross through the results (a new record asks for a name, one letter of the default name a press) to
+    [restart race], until the ship stands on the grid again. `grid` is position() taken there before the first start."""
     for i in range(presses):
-        put(1, 'CROSS'); frames(6); put(1); frames(300)
+        put(1, 'CROSS'); frames(6); put(1); frames(200); shot(f'restart{i}')
+        say('pilot', 'press', i + 1, 'from the grid', round(math.dist(position(), grid)))
         if math.dist(position(), grid) < 600: say('pilot', 'on the grid again after', i + 1, 'presses'); return
     fail(f'the race did not start again after {presses} presses of Cross')
 
