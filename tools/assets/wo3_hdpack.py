@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""wo3_hdpack.py - make an HD texture pack for Wipeout 3 Special Edition (PS1, Europe) from your own disc. Python 3, standard library only.
+
+  wo3_hdpack.py <disc.cue | track 01.bin> --out <pack dir> [--ai [<Real-ESRGAN dir>]] [--gpu N] [--jobs N]
+
+Keep the pack on your machine: it is made from the game's artwork. This tool contains no game data. The two passes are explained in dualpass.py;
+pass 2 (--ai) needs a graphics card.
+
+Files read by psxrecomp: Hashes.ini + wo3-texture-replacements/TTTTTTTT-*.png, T = CRC-32 of the texture that the game uploads.
+  T-index.png     red = palette index: one picture follows every palette. Pass 1 only.
+  T-PPPPPPPP.png  colours, for one palette (P = CRC-32 of the palette). It wins over T-index.
+
+What it reads: every TIM picture inside every .PB and .PBP archive of the disc (wo3_archive.py). Not yet compared with what the running game
+uploads: until it is, nothing says which of these pictures are drawn, or that some are not missing."""
+import hashlib, os, struct, sys, zlib
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dualpass as d
+import wo3_archive as wo3
+from psxfile import Disc
+VERSION = 1      # raise it when the pictures change: the launcher then makes the pack again
+
+
+def track1(source):
+    """The data track of the disc, from the .cue or the .bin itself."""
+    if not source.lower().endswith('.cue'):
+        return source
+    for line in open(source, encoding='utf-8', errors='replace'):
+        if line.strip().upper().startswith('FILE'):
+            return os.path.join(os.path.dirname(os.path.abspath(source)), line.split('"')[1])
+    raise ValueError(f'{source}: no track in this .cue')
+
+
+def read(source, only, say):
+    disc = Disc(track1(source))
+    files = [f for f in disc.files() if f[0].endswith(('.PB', '.PBP')) and (not only or any(f[0].endswith(o) for o in only.split(',')))]
+    if not files:
+        raise ValueError('this disc has no Wipeout 3 archive')
+    arts, known, sheets, seen = [], {}, {}, set()
+    for path, lba, size, _ in files:
+        for entry in wo3.entries(disc.read(lba, size)):
+            key = hashlib.sha1(entry).digest()
+            if key in seen:
+                continue
+            seen.add(key)
+            for blob in wo3.items(entry) or [entry]:
+                for at, length, flags, clut, image in wo3.tims(blob):
+                    if flags & 7 or not clut:        # all pictures of this disc are 16 colours with their palette
+                        continue
+                    words, h = image[2], image[3]
+                    w = words * 4
+                    data = blob[at + length - words * h * 2:at + length]
+                    palette = struct.unpack_from('<16H', blob, at + 20) if clut[2] >= 16 else None
+                    if palette is None:
+                        continue
+                    px = tuple((byte >> shift) & 15 for byte in data for shift in (0, 4))
+                    if not any(palette[v] for v in px):
+                        continue
+                    k = w, h, px, palette
+                    if k not in known:
+                        known[k] = len(arts)
+                        arts.append(d.Art(*k))
+                    sheet = sheets.setdefault(zlib.crc32(data), dict(w=words, h=h, data=data, put={}))
+                    sheet['put'].setdefault((0, palette), {})[0, 0, w, h] = known[k]
+    for sheet in sheets.values():
+        (mode, _), put = next(iter(sheet['put'].items()))
+        sheet['index'] = (mode, put)
+    return arts, sheets
+
+
+TOOL = d.Tool('Wipeout 3 Special Edition', 'wo3_hdpack.py', VERSION, 'wo3-texture-replacements', read, __doc__,
+              only=('--parts', 'only these archives, for a test: TRACKS01.PBP,NFE.PB'))
+if __name__ == '__main__':
+    d.run(TOOL)

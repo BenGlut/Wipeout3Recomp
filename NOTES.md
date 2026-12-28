@@ -18,7 +18,9 @@
   link cable between consoles.
 - Copy protection: no sign of LibCrypt. The program never moves anything to or from COP0 r3, where the first release (SCES-01909) builds
   its value and uses it on the track data.
-- The track files exist in two sets, `WIPEOUT3/` and `WIPEOUTC/`, with the same names; what chooses between them is not known yet.
+- The track files exist in two sets with the same names. The code at 0x80111CC0 picks the folder (`c:\wipeoutc` or `c:\wipeout3`) and the prefix:
+  `trackm` when the word at 0x8018AE94 is not zero, else `tracks`. Read in the code, not seen in the game yet: `WIPEOUTC/` is the classic league
+  of the menu, `TRACKM` the split screen (two players).
 
 - The overlay loads inside the program, so `[runtime] overlay_region_floor` in `game.toml` is 0xBF800.
 
@@ -27,6 +29,18 @@
 - Every `.PB` and `.PBP` file is an archive of LZSS entries; some entries are a second list of items behind one LZSS stream. Read by
   `tools/assets/wo3_archive.py <track 01>`: 89 archives, 678 different entries, 4,313 different TIM pictures, all of 4 bits (most are
   32x32 or 64x64). It reads files: what the game uploads and draws is not compared yet, so this is not the count of an HD pack.
+
+## Routes
+
+- `tools/run/route.py <save|load|race>` waits on the menu screen number at 0x801757B0: main 3, race class 4, track 5, options 11, video setup 17,
+  league 43. `tools/run/ensure.sh` builds on the machine the job landed on only when the sources are newer.
+
+## HD textures (plan, rule C73)
+
+- `tools/assets/wo3_hdpack.py <disc.cue> --out <pack> [--ai]`, on the shared `dualpass.py`: 3,565 drawings in 2,957 upload blocks, all of 16
+  colours (2026-12-28, count only; no pack made or seen yet).
+- Next: dump what a running race and the menus upload, compare the CRC-32 with these blocks; then the sheet (original, pass 1, both), the pack,
+  `applied_draws` in the game, `docs/hd-coverage.json`. Not read yet: the videos and any picture that is not a TIM (the sky may be one).
 
 ## Commands
 
