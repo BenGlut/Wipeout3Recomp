@@ -82,7 +82,7 @@ action = "Rear view"
 
 [[status]]
 area = "Menus and single races on the first track"
-state = "Works, played by a script on macOS: 13 races finished in 32 minutes, at full speed, with no sound gap"
+state = "Works, played by a script on macOS: 13 races finished in 32 minutes with HD textures on, at full speed, with no sound gap"
 
 [[status]]
 area = "Memory card: settings saved, then loaded after a restart"
@@ -90,7 +90,7 @@ state = "Works, played by a script on macOS"
 
 [[status]]
 area = "HD textures"
-state = "Works on macOS: made by the launcher, about 9 draws in 10 of a race in HD; menu lettering stays as on the disc"
+state = "Works on macOS: made by the launcher, 86.5 % of the textured draws of a race in HD; menu lettering stays as on the disc"
 
 [[status]]
 area = "Menus in French, German, Spanish and Italian"

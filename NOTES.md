@@ -13,8 +13,9 @@
 - Pictures 11 dots high or less stay as on the disc: both passes break the menu labels (`docs/hd/passes.jpg`).
 - The menu fonts are not on the disc as pictures; the game builds them while it starts, and no load to video memory was seen.
 - A pack without the index pictures gives the same counts in a race: the pictures with the AI's pass are the ones drawn.
-- route.py `soak` restarts a race only while the game offers [restart race] first: after a gold medal it offers the next race,
-  and the script then waits on a grid it does not know (seen at the second or third race; Mega Mall loaded and started).
+- route.py `soak` (a gold medal makes the game offer the next race, not [restart race]): a new grid is seen by the ship standing
+  still, and a race without progress for 30 s ends. Do not make the script start late to lose: the checkpoint clock runs out
+  ("game over"), and the screen then stays for the whole test.
 
 ## Disc
 
@@ -60,7 +61,15 @@
 - Seen on a Mac mini (2026-12-28): opponents, music volume, sound mode and widescreen correction changed, saved, and all four found again
   after a restart.
 
-## The macOS kit, as a player (SKYNET, 2026-12-28, kit of d2f1516e)
+## The macOS kit, as a player (BB8, 2026-12-28, kit of 6b484aff, framework 042dc5e4)
+
+- Set up from the zip (SHA-256 575eb08d…) in 133 s. HD on: PLAY made the pack; 6,895 files under `mods/`.
+- 32 minutes with HD at 4x, 13 races of 2 laps: 49.75 VBlanks a second, 0 sound gaps on the computer's own sound device
+  (CoreAudio, volume 0; it took all the sound, 1.000 of the time), 0 unknown code, 86 to 87 % of the draws in HD, 713 MB at most.
+  The 13th race was won: the game offered Mega Mall, which loaded (not raced).
+- The sky's fine grid of dots is the console's dithering; the launcher's Dithering setting turns it off.
+
+## The macOS kit, first version (SKYNET, 2026-12-28, kit of d2f1516e)
 
 - Unzip, Check tools, Generate & rebuild: 98 s, then the game's window opens by itself (`tools/run/player.sh`). The setup asks for CMake, Ninja
   and Python on the PATH of the session that opens it. The buttons' places depend on the window's size, 1100x880 or 1016x812 on the minis.

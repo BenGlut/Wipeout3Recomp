@@ -81,10 +81,10 @@
 
 | | | |
 |---|---|---|
-| <img src="docs/readme/i-played.svg" width="24" height="24" alt=""> | **Races** | 13 single races on the first track, one after the other for 32 minutes, each finished. The other tracks and the other game modes are not tested yet |
+| <img src="docs/readme/i-played.svg" width="24" height="24" alt=""> | **Races** | 13 single races on the first track, one after the other for 32 minutes with HD textures on, each finished. The other tracks and the other game modes are not tested yet |
 | <img src="docs/readme/i-speed.svg" width="24" height="24" alt=""> | **Speed** | The original speed of the European disc, measured during these 32 minutes |
 | <img src="docs/readme/start.svg" width="24" height="24" alt=""> | **Sound** | Music from the disc's own tracks, and the sounds of the race; no gap in the 32 minutes |
-| <img src="docs/readme/i-adds.svg" width="24" height="24" alt=""> | **HD textures** | Made from your disc and turned on in the launcher; about 9 draws in 10 of a race are in HD ([more](#hd-textures)) |
+| <img src="docs/readme/i-adds.svg" width="24" height="24" alt=""> | **HD textures** | Made from your disc and turned on in the launcher; 86.5 % of the textured draws of a race are in HD ([more](#hd-textures)) |
 | <img src="docs/readme/i-adds.svg" width="24" height="24" alt=""> | **Memory card** | Settings changed, saved, and found again after a restart |
 | <img src="docs/readme/i-region.svg" width="24" height="24" alt=""> | **Languages** | English races were played; the menus were opened in all five languages |
 | <img src="docs/readme/i-systems.svg" width="24" height="24" alt=""> | **Two players** | The split screen is not tested yet |
@@ -186,9 +186,9 @@ Vulkan or Metal; without one, the first pass is used alone. The AI program stays
 
 Good to know:
 
-- In a race on the first track about 9 draws in 10 are in HD.
-- With HD on, three races in a row kept the original speed with no sound gap (Mac mini M6, at four times the console's
-  resolution).
+- In a race on the first track 86 to 87 % of the textured draws are in HD (86.5 % in the first race measured).
+- With HD on, 13 races in a row, 32 minutes, kept the original speed with no sound gap (Mac mini M4, at four times the
+  console's resolution).
 - **The menus look almost as before.** Their large letters are built by the game while it starts and are drawn as on the disc, and
   so are the small labels, which both passes made hard to read. So are a few small marks of the race display, and the films.
 
@@ -213,6 +213,13 @@ Python is too old: it must be 3.11 or newer, and the one that comes with macOS i
 
 The game does not see them from where it was opened. Open a Terminal window, drag **`Wipeout_3_Special_Edition`** into it and
 press Enter.
+</details>
+
+<details>
+<summary><b>A fine grid of dots in the sky</b></summary>
+
+It is the console's own dithering, seen larger at a high resolution. In the launcher, open **Settings**, then **Display**, and set
+**Dithering** to off.
 </details>
 
 <details>
