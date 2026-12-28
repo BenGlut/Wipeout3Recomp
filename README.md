@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.svg" width="480" alt="Wipeout 3 Recompiled"></p>
+
 # Wipeout 3 Special Edition Recompiled
 
 Wipeout 3 Special Edition for the PlayStation (Europe (PAL), disc SCES-02845), translated to native code for macOS, Windows and Linux with
