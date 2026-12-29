@@ -15,6 +15,8 @@
   inside the program, as 29 lists of TIM pictures (layer 3 of the archives; `wo3_archive.lists()`), with menu labels, ship pictures and small
   race art. Found with a write trace from boot (`wtrace_range`) on the picture in memory: the game unpacks it with its LZSS routine at
   0x80115B1C. Uploads are not seen by `a0_history` (it keeps the first 128, the intro film).
+  The big lettering is in HD. The sheets of letters about 7 dots high (help line of the menus; SMALL in `wo3_hdpack.py`) stay as on the
+  disc: compared on the same screen (original, pass 1, both), both passes put a brown halo around the letters.
 - The shadows the ships throw on the track (16 semi-transparent quads under a ship in the race frame looked at) are in the program at 0x2504c, without a picture header: 128 x 224 dots (CRC 0690f0a8), two pictures one
   above the other, four of each in the four bits of a dot. The palette of a team shows one bit. `wo3_hdpack.py` makes both passes bit by bit and
   writes one index picture, which follows every palette.

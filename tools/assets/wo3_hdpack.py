@@ -11,7 +11,7 @@ Files read by psxrecomp: Hashes.ini + wo3-texture-replacements/TTTTTTTT-*.png, T
   T-PPPPPPPP.png  colours, for one palette (P = CRC-32 of the palette). It wins over T-index.
 
 What it reads: every TIM picture inside every .PB and .PBP archive of the disc and inside the game's program, loose or in the compressed lists
-it holds (wo3_archive.py): the lettering of the menus and of the race is there. Pictures TINY dots high or less stay as on the disc.
+it holds (wo3_archive.py): the lettering of the menus and of the race is there. Pictures TINY dots high or less, and the SMALL lettering sheets, stay as on the disc.
 
 The shadows the ships throw on the track (SHIPS) lie in the program without a picture header: one sheet of 128 x 224 dots, two pictures one above the
 other, and four of each in the four bits of a dot; the palette of a team shows one bit. Both passes are made bit by bit, and the sheet's index picture
@@ -22,6 +22,7 @@ import dualpass as d
 import wo3_archive as wo3
 from psxfile import Disc
 TINY = 11        # pictures this low stay as on the disc
+SMALL = {0x07eec3a1, 0xd20dee94, 0xe94bc61f, 0x6b411011, 0x9a1a04af}   # sheets of letters about 7 dots high: both passes give them a halo
 VERSION = 4      # raise it when the pictures change: the launcher then makes the pack again
 SHIPS = dict(at=0x2504c, w=32, h=224, crc=0x0690f0a8)        # in the program file: offset, 16 bit words a line, lines, CRC-32 of what the game uploads
 SHOWN = 0, 0x7FFF                                             # the palette of one bit on its own: empty, drawn
@@ -93,7 +94,7 @@ def read(source, only, say):
                     px = tuple((byte >> shift) & 15 for byte in data for shift in (0, 4))
                     if not any(palette[v] for v in px):
                         continue
-                    if h <= TINY:                    # labels of the menus, letters 6 dots high: both passes break them (seen in the game)
+                    if h <= TINY or zlib.crc32(data) in SMALL:    # labels and small lettering: both passes break them (seen in the game)
                         continue
                     k = w, h, px, palette
                     if k not in known:

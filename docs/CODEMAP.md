@@ -126,11 +126,11 @@ A line `{1: a, 2: b}[DISC]` gives the address in each edition of the table above
   - 21: SCREEN = 0x801757B0 # the menu's screen number, found by comparing memory copies of five screens
 - `NOTES.md`
   - 17: 0x80115B1C. Uploads are not seen by `a0_history` (it keeps the first 128, the intro film).
-  - 33: - Serial SCES-02845, volume WIPEOUT3. Program SCES_028.45: load 0x80010000, entry 0x80162474, size 0x16C000.
-  - 38: 0x800BF800 (read in the running game: byte for byte). `aot/overlays.json` has it translated ahead of time. The first study missed it because
-  - 41: - Pads: only controller ports 1 and 2 are asked for (7 calls of 0x801203F0, with 0 or 4). Two players on a split screen; 2 to 4 with the
-  - 45: - The track files exist in two sets with the same names. The code at 0x80111CC0 picks the folder (`c:\wipeoutc` or `c:\wipeout3`) and the prefix:
-  - 46: `trackm` when the word at 0x8018AE94 is not zero, else `tracks`. The folder is `c:\wipeoutc` when the byte at 0x8018AE42 is not zero (read in
-  - 48: - In a race the track is a looped list of 64-byte sections (289 on the first track, from 0x800713DC): previous at 8, next at 12, centre x, y, z
-  - 49: at 16. The player's ship (default team) keeps a pointer to its section at 0x801F5ED0; before it, its position (-0xC4), forward axis (-0xB4)
-  - 62: - `tools/run/route.py <save|load|race>` waits on the menu screen number at 0x801757B0: main 3, race class 4, track 5, options 11, video setup 17,
+  - 35: - Serial SCES-02845, volume WIPEOUT3. Program SCES_028.45: load 0x80010000, entry 0x80162474, size 0x16C000.
+  - 40: 0x800BF800 (read in the running game: byte for byte). `aot/overlays.json` has it translated ahead of time. The first study missed it because
+  - 43: - Pads: only controller ports 1 and 2 are asked for (7 calls of 0x801203F0, with 0 or 4). Two players on a split screen; 2 to 4 with the
+  - 47: - The track files exist in two sets with the same names. The code at 0x80111CC0 picks the folder (`c:\wipeoutc` or `c:\wipeout3`) and the prefix:
+  - 48: `trackm` when the word at 0x8018AE94 is not zero, else `tracks`. The folder is `c:\wipeoutc` when the byte at 0x8018AE42 is not zero (read in
+  - 50: - In a race the track is a looped list of 64-byte sections (289 on the first track, from 0x800713DC): previous at 8, next at 12, centre x, y, z
+  - 51: at 16. The player's ship (default team) keeps a pointer to its section at 0x801F5ED0; before it, its position (-0xC4), forward axis (-0xB4)
+  - 64: - `tools/run/route.py <save|load|race>` waits on the menu screen number at 0x801757B0: main 3, race class 4, track 5, options 11, video setup 17,
