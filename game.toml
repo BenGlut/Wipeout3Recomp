@@ -48,6 +48,9 @@ overlay_region_floor = "0xBF800"
 [video]
 renderer = "opengl"
 aspect_ratio = "4:3"
+# The console's dot grid covers the HD textures and no dithering leaves steps of colour in the sky and on the road;
+# "fine" has neither (compared at 4x with tools/run/dither.py). The player can still choose in the menu.
+dithering = "fine"
 
 [controller]
 default_mode = "digital"
