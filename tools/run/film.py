@@ -1,29 +1,28 @@
 #!/usr/bin/env python3
 """film.py <folder>: 30 seconds of the first race from just after the countdown, twice from the same save state with the same buttons:
-with the HD textures (hd/f0000.png and up, sound.wav) and without (off/f0000.png and up), stills of the menus and take.txt.
-The pilot steers the first play picture by picture; the second repeats its buttons and must put the ship at the same place at every
-picture. Start it with GAME_HD=<pack> IR=4x PSX_X_DEBUG_PAUSE=1 PSX_DITHERING=0 tools/run/run.sh build-measure (the step commands
-and the sound capture; the console's dithering off, a choice of the launcher)."""
-import math, os, struct, sys, time, wave
+with the HD textures and no dithering (hd/f0000.png and up, sound.wav), and as on the console, without the textures and with its
+dithering (original/f0000.png and up); four of the pictures again in stills/ and take.txt. The pilot steers the first play picture by
+picture; the second repeats its buttons and must put the ship at the same place at every picture. Start it with
+GAME_HD=<pack> IR=4x PSX_X_DEBUG_PAUSE=1 PSX_DITHERING=0 tools/run/run.sh build-measure (the step commands and the sound capture)."""
+import math, os, shutil, struct, sys, time, wave
 from steps import *
 from pilot import position, steer
 
 SCREEN = 0x801757B0
 NEED = 30 * 50
-OUT = os.path.abspath(sys.argv[1]); os.makedirs(f'{OUT}/hd', exist_ok=True); os.makedirs(f'{OUT}/off', exist_ok=True)
+STILLS = 100, 450, 900, 1300
+OUT = os.path.abspath(sys.argv[1]); os.makedirs(f'{OUT}/hd', exist_ok=True); os.makedirs(f'{OUT}/original', exist_ok=True); os.makedirs(f'{OUT}/stills', exist_ok=True)
 IR = os.environ.get('IR', ''); SHOT = 'screenshot_hires' if IR else 'screenshot_file'
 
 
 def screen(): return u32(SCREEN)
-def still(name):
-    if not call(SHOT, path=f'{OUT}/{name}.png').get('ok'): fail(f'no picture {name}')
 
 
-reach('main', lambda: screen() == 3, limit=240); frames(150); still('still-main')
+reach('main', lambda: screen() == 3, limit=240); frames(150)
 for name, want in (('league', 43), ('class', 4), ('track', 5)):
-    press('CROSS'); frames(200); still(f'still-{name}')
+    press('CROSS'); frames(200)
     if screen() != want: fail(f'not on the {name} screen: {screen()}')
-press('CROSS'); frames(200); still('still-team'); press('CROSS'); frames(1000)
+press('CROSS'); frames(200); press('CROSS'); frames(1000)
 grid = position(); put(1, 'CROSS'); end = time.time() + 60          # the thrust through the countdown, until the ship has left the grid
 while math.dist(position(), grid) < 300:
     if time.time() > end: fail('the race never started')
@@ -97,10 +96,11 @@ r = call('audio_wav', path=f'{OUT}/sound.wav', tap=0, start=str(first), count=st
 if not r.get('ok'): fail(f'no sound: {r}')
 
 hd(replacements=0)                                             # the same race again with the original textures
+if not call('dithering', mode=1).get('ok'): fail('no dithering command')
 if not kept: state('load'); step(100)
 state('load'); a = hd(); far = 0.0
 for at, b in enumerate(runs):
-    hold(b); step(1); far = max(far, math.dist(position(), where[at])); shot_to('off', at)
+    hold(b); step(1); far = max(far, math.dist(position(), where[at])); shot_to('original', at)
     if at % 250 == 0: say('original picture', at, 'ship', round(far), 'units from the HD play at most')
 without = share(a, hd())
 w_ = wave.open(f'{OUT}/sound.wav'); pcm = w_.readframes(w_.getnframes())
@@ -109,12 +109,15 @@ call('continue')
 miss = call('dispatch_stats').get('miss_total')
 w, h = struct.unpack('>II', open(f'{OUT}/hd/f0000.png', 'rb').read()[16:24])
 os.remove(f'{OUT}/one.wav')
+for n in STILLS:
+    for side in ('hd', 'original'): shutil.copy(f'{OUT}/{side}/f{n:04d}.png', f'{OUT}/stills/{side}-f{n:04d}.png')
 open(f'{OUT}/take.txt', 'w').write(f'''Wipeout 3 Special Edition (Europe) on macOS
 pictures: {NEED} with the HD textures (hd/) and {NEED} with the original ones (off/), 50 a second, taken at {w}x{h}, internal resolution {IR or "native"}
 the same race: same save state, same buttons; the ship is at most {far:.0f} units from its place in the other play at the same picture
 HD share of the draws: {with_hd:.0%} in the HD play, {without:.0%} in the other
-dithering: off (launcher setting), both plays
+dithering: off in the HD play; the console's own ("on") in the other
 sound: 44100 Hz stereo, {(last - first) / 44100:.2f} s, of the HD play; {holes} hundredths of a second are pure silence
+stills/ holds pictures {", ".join(f"f{n:04d}" for n in STILLS)} of both plays
 a single race on the first track, from just after the countdown; steered by a script that reads the ship's place in the memory, not by a person
 unknown dispatches: {miss}
 ''')

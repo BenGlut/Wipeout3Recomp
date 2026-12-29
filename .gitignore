@@ -98,3 +98,6 @@ starvation_dump.jsonl
 /remote/
 /saves-test/
 *.sbi
+
+# Takes for the videos: pictures of the game, never committed
+/hero/
