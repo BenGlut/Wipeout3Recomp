@@ -2,6 +2,7 @@
 # player.sh <kit.zip> <new folder> <setup|play> [route mode]: what a new player does with the kit, in a hidden window and silent.
 #   setup  unzip the kit into an empty folder, open the program, click Check tools, then Generate & rebuild (SETUP_CLICKS="x,y x,y" to override;
 #          "none" = only a picture of the window) and wait until the built game opens by itself
+#   update the same clicks after unzipping the kit over a folder that setup made (rule C83: the player's path, the root program only)
 #   play   open the program the setup built, press PLAY in its launcher, then run tools/run/route.py <route mode>. PSX_HIDDEN_WINDOW=1 hides the
 #          window and leaves the launcher in place: --hidden-window would skip it, and LNG_SCRIPT is then ignored without a word (rule C57).
 #          PLAYER_HD=1: HD textures switched on first, so PLAY makes the pack from the disc (Real-ESRGAN copied from another folder of
@@ -14,9 +15,11 @@ export SDL_AUDIO_DRIVER="${GAME_AUDIO:-dummy}" SDL_AUDIODRIVER="${GAME_AUDIO:-du
 R=""; trap '[ -n "$R" ] && kill $R 2>/dev/null' EXIT
 listening() { lsof -nP -iTCP:4387 -sTCP:LISTEN >/dev/null 2>&1; }
 case "$3" in
-setup)
-  Z="$(cd "$(dirname "$Z")" && pwd)/$(basename "$Z")"; [ -e "$K" ] && { echo "$K exists"; exit 2; }
-  mkdir -p "$K" && unzip -q "$Z" -d "$K" || exit 1; K="$(cd "$K" && pwd)"; echo "zip $(shasum -a 256 "$Z" | cut -c1-16)"; cd "$K" || exit 1
+setup|update)
+  Z="$(cd "$(dirname "$Z")" && pwd)/$(basename "$Z")"
+  if [ "$3" = setup ]; then [ -e "$K" ] && { echo "$K exists"; exit 2; }; else [ -d "$K/build-release" ] || { echo "$K holds no built game"; exit 2; }; fi
+  mkdir -p "$K" && unzip -oq "$Z" -d "$K" || exit 1; K="$(cd "$K" && pwd)"; echo "zip $(shasum -a 256 "$Z" | cut -c1-16)"; cd "$K" || exit 1
+  : > "$L/before"; sleep 1
   echo "VERSION $(cat VERSION)"; T=$(date +%s)
   if [ -z "$SETUP_CLICKS" ]; then                # where to click depends on the window's size, which depends on the machine's screen
     LNG_TEST_HIDDEN=1 LNG_SCRIPT="wait:60;shot:$L/probe.png;quit" zsh -lc 'exec ./$0 --disc "$1"' "$EXE" "$CUE" > "$L/probe.log" 2>&1
@@ -39,6 +42,7 @@ setup)
   sleep 10
   grep -q "game config .*build-release" "$L/setup.log" || { echo "FAILED: the game's window did not open"; tail -8 "$L/setup.log" | cut -c1-300; exit 1; }
   echo "built, and the game's window opened by itself: $(( $(date +%s) - T )) s"; head -1 "$L/setup.log"; ls -la build-release/$EXE; du -sh .
+  echo "objects made again: $(find build-release -name '*.o' -newer "$L/before" | wc -l | tr -d ' ') of $(find build-release -name '*.o' | wc -l | tr -d ' ')"
   pkill -f "$K/build-release/"; exit 0 ;;
 play)
   K="$(cd "$K" && pwd)"; listening && { echo "port 4387 is in use"; exit 1; }

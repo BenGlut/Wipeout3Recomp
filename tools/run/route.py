@@ -5,6 +5,7 @@ race: single race, first league, class, track and team, then the pilot (pilot.py
 soak: races one after the other for SOAK_MIN (30) minutes.
 hd: with GAME_HD=<pack> IR=4x (run.sh): menus, then a race; on each screen the engine's count of the draws made with a picture of the pack.
 hdmiss: as hd, on build-measure/: which uploads the textured draws of one picture read that have no picture in the pack.
+oldstate, after: the two halves of an update's test. oldstate: save, then a race kept in save state 3. after: settings and card, then that state.
 boot: from a fresh card, START and CROSS in turn, with a picture and the screen number before each press.
 lang-xx: from a fresh card, choose a language on the first start, then count as hd does on the menus in that language; with RACE=1
 also one single race on Porto Kora.
@@ -116,8 +117,19 @@ def race_to_results(label, tag, wait=900, results=True):
     return grid
 
 
+def snapshot(op, slot=3):
+    """One of the engine's save states, as the player's keys make them."""
+    r = call('savestate', slot=slot, op=op)
+    if not r.get('ok'): fail(f'state {op}: {r}')
+    frames(60); end = time.time() + 30
+    while call('savestate_status').get('pending'):
+        if time.time() > end: fail(f'state {op} never happened')
+        time.sleep(0.1)
+    say('state', op, 'slot', slot, call('savestate_status'))
+
+
 mode = sys.argv[1]
-if mode == 'save':
+if mode in ('save', 'oldstate'):
     options()
     open_item(GAME, 'game'); down(1); press('LEFT'); press('LEFT'); look('game-changed'); leave(4)           # fewer opponents
     open_item(AUDIO, 'audio')
@@ -133,6 +145,13 @@ if mode == 'save':
     print('card:', card(), flush=True)
     if not card(): fail('no file was written on the memory card')
     look('saved', 500)
+    if mode == 'oldstate':                                           # then a race under way, kept in a save state
+        back_to_options(); press('TRIANGLE'); to_grid(); racing = screen(); put(1, 'CROSS'); drive(racing, screen, limit=12)
+        look('before-state', 5); snapshot('save'); say('ship at', position())
+elif mode == 'after':                                                # after an update: settings, card, then the old save state
+    look('boot', 1500); options(); settings('after'); print('card:', card(), flush=True)
+    press('TRIANGLE'); main_menu(); snapshot('load'); racing = screen(); look('state-loaded', 5); say('ship at', position())
+    a = hd(); put(1, 'CROSS'); drive(racing, screen, limit=10); tell('state', a, hd()); say('pack', hd().get('replacement_count'), 'pictures')
 elif mode == 'load':                                                 # the game loads the card by itself when it starts
     look('boot', 1500); options(); settings('after'); print('card:', card(), flush=True)
 elif mode == 'manual':                                               # after the start, ask for the load by hand too
