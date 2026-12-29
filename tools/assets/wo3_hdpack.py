@@ -22,7 +22,7 @@ import dualpass as d
 import wo3_archive as wo3
 from psxfile import Disc
 TINY = 11        # pictures this low stay as on the disc
-SMALL = {0x07eec3a1, 0xd20dee94, 0xe94bc61f, 0x6b411011, 0x9a1a04af}   # sheets of letters about 7 dots high: both passes give them a halo
+SMALL = {0x07eec3a1, 0xd20dee94, 0xe94bc61f, 0x6b411011, 0x9a1a04af, 0xafe440df, 0x861ad9f1}   # sheets of letters about 7 dots high: both passes give them a halo
 VERSION = 4      # raise it when the pictures change: the launcher then makes the pack again
 SHIPS = dict(at=0x2504c, w=32, h=224, crc=0x0690f0a8)        # in the program file: offset, 16 bit words a line, lines, CRC-32 of what the game uploads
 SHOWN = 0, 0x7FFF                                             # the palette of one bit on its own: empty, drawn
