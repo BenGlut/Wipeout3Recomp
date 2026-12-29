@@ -146,7 +146,9 @@ if mode in ('save', 'oldstate'):
     if not card(): fail('no file was written on the memory card')
     look('saved', 500)
     if mode == 'oldstate':                                           # then a race under way, kept in a save state
-        back_to_options(); press('TRIANGLE'); to_grid(); racing = screen(); put(1, 'CROSS'); drive(racing, screen, limit=12)
+        if screen() != MAIN: back_to_options(); press('TRIANGLE'); main_menu()      # a save goes back to the main menu by itself
+        for _ in range(4): press('UP', after=40)                     # from [OPTIONS] to [SINGLE RACE]
+        to_grid(); racing = screen(); put(1, 'CROSS'); drive(racing, screen, limit=12)
         look('before-state', 5); snapshot('save'); say('ship at', position())
 elif mode == 'after':                                                # after an update: settings, card, then the old save state
     look('boot', 1500); options(); settings('after'); print('card:', card(), flush=True)
