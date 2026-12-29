@@ -11,7 +11,17 @@
 - `mods/plugins/wo3_hd_textures.cpp` runs `tools/assets/wo3_hdpack.py` from the launcher; the pack goes to
   `mods/texture-packs/SCES-02845-dualpass`. Counts: `docs/hd-coverage.json` (route.py `hd` and `lang-xx`).
 - Pictures 11 dots high or less stay as on the disc: both passes break the menu labels (`docs/hd/passes.jpg`).
-- The menu fonts are not on the disc as pictures; the game builds them while it starts, and no load to video memory was seen.
+- The menu fonts are not on the disc as pictures. They are four sheets that the game uploads (CRC 4cb2ec4e 256x56, d20dee94 256x36, 75f5e38b
+  256x56, 3dc173e1 256x8, at x = 576 of video memory; 75f5e38b and 3dc173e1 are also the lettering of the race display). Not found in any file,
+  archive entry or the program, whole or by rows, at 1, 2 or 4 bits a dot; no instruction of the program holds their place as a number. The
+  routine that builds them was not found in the three hours given (2026-12-29), so they stay as on the disc. Next step: a debug build whose upload
+  history keeps only the uploads at x = 576 (the 128 first ones are the intro film), then a write trace on the source of those uploads.
+- The shadows the ships throw on the track (16 semi-transparent quads under a ship in the race frame looked at) are in the program at 0x2504c, without a picture header: 128 x 224 dots (CRC 0690f0a8), two pictures one
+  above the other, four of each in the four bits of a dot. The palette of a team shows one bit. `wo3_hdpack.py` makes both passes bit by bit and
+  writes one index picture, which follows every palette.
+- In a race, no draw of the frame looked at uses an index picture of the disc's textures (875 of 962 draws with a picture drawn with its own
+  palette, both passes; 87 without any: ship shadows, fonts, small gauge shapes). Those pictures (one per upload, 3136) only serve when the game
+  gives a texture a palette the disc does not hold with it: fades and flashes.
 - A pack without the index pictures gives the same counts in a race: the pictures with the AI's pass are the ones drawn.
 - route.py `soak` (a gold medal makes the game offer the next race, not [restart race]): a new grid is seen by the ship standing
   still, and a race without progress for 30 s ends. Do not make the script start late to lose: the checkpoint clock runs out

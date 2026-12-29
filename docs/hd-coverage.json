@@ -1,6 +1,6 @@
 {
- "version": "0.1.0",
- "where": "Framework a10dd7b4 built on a Mac mini, pack tool version 2, OpenGL 4x, turned on in the launcher and played by a script through PLAY.",
+ "version": "0.2.0",
+ "where": "Mac mini M4, pack tool version 3, both passes, OpenGL 4x, turned on in the launcher's option file and played by a script. Race and results counted again for 0.2.0; the menu rows are those of 0.1.0 (pack version 2): version 3 adds only the ship shadows, which no menu draws.",
  "scenes": {
   "start and language menu": [
    744,
@@ -27,12 +27,12 @@
    76700
   ],
   "race, Porto Kora": [
-   184051,
-   205437
+   182265,
+   200295
   ],
   "race results": [
-   45791,
-   52387
+   40330,
+   44808
   ]
  },
  "counter": "applied_draws",
@@ -43,15 +43,15 @@
  },
  "left_out": [
   "5 films (.STR): full-motion video, not textures.",
-  "Menu fonts (most of what a menu draws): the game builds them while it starts. They were not found on the disc (every file and archive entry searched, whole, by rows, at 1, 2 and 4 bits a dot) and no load of them to video memory was seen.",
+  "Menu fonts and the lettering of the race display (most of what a menu draws): four sheets that the game uploads at run time. They are not in any file of the disc as they are uploaded (whole or by rows, at 1, 2 and 4 bits a dot), and the routine that builds them was not found yet.",
   "135 labels of the menus, 11 dots high or less: both passes break their letters (seen in the running game, docs/hd/passes.jpg).",
-  "A few small pictures of the race display (ship shapes, marks) lie in the program without a picture header and are drawn as on the disc.",
+  "A few small shapes of the race display (gauges, marks, 16 dots high or less): not found in the program or the archives as they are uploaded.",
   "Surfaces drawn in one colour, without a texture, have no picture to replace."
  ],
  "passes": {
-  "both": 3743,
+  "both": 3744,
   "first_only": 3136,
   "original": 135,
-  "why": "The 3136 are the index pictures, used only when the game draws a texture with a palette the disc does not hold with it (fades, flashes): they store palette places, not colours, and the AI pass draws colours. Every picture drawn with its own palette has both passes."
+  "why": "The 3136 are one index picture per upload, used only when the game draws a texture with a palette the disc does not hold with it (fades, flashes): they store palette places, not colours, and the AI pass draws colours. Every picture drawn with its own palette has both passes, and no draw of the race frame looked at used an index picture. The ship shadows' index picture has both passes (made bit by bit)."
  }
 }

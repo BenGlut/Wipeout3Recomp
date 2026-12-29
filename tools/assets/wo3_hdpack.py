@@ -13,7 +13,7 @@ Files read by psxrecomp: Hashes.ini + wo3-texture-replacements/TTTTTTTT-*.png, T
 What it reads: every TIM picture inside every .PB and .PBP archive of the disc (wo3_archive.py) and inside the game's program. Counted in the
 running game (tools/run/route.py hd): the four fonts of the menus stay as on the disc, the game builds them while it starts.
 
-The ship pictures (SHIPS) of the race display lie in the program without a picture header: one sheet of 128 x 224 dots, two pictures one above the
+The shadows the ships throw on the track (SHIPS) lie in the program without a picture header: one sheet of 128 x 224 dots, two pictures one above the
 other, and four of each in the four bits of a dot; the palette of a team shows one bit. Both passes are made bit by bit, and the sheet's index picture
 puts the four bits together again: it follows every palette."""
 import hashlib, os, struct, sys, zlib
@@ -29,10 +29,10 @@ MIXED = (0,) + tuple(i * 2 | (31 - i * 2) << 5 | (i * 7 % 32) << 10 for i in ran
 
 
 def ships(program, arts, sheets):
-    """the ship pictures of the race display: one art for each of the four bits, and one for all of them together, which ships_blend() fills"""
+    """the shadows of the ships: one art for each of the four bits, and one for all of them together, which ships_blend() fills"""
     block = program[SHIPS['at']:SHIPS['at'] + SHIPS['w'] * 2 * SHIPS['h']]
     if zlib.crc32(block) != SHIPS['crc']:
-        raise ValueError('the program of this disc does not hold the ship pictures where expected')
+        raise ValueError('the program of this disc does not hold the ship shadows where expected')
     w, h = SHIPS['w'] * 4, SHIPS['h']
     px = tuple((byte >> shift) & 15 for byte in block for shift in (0, 4))
     for bit in range(4):
