@@ -7,6 +7,7 @@ Three layers, all read on the disc:
      Window of 8192 bytes, writing starts at position 1.
   3. some entries are a list of their own: u32 count, count x u32 size, then one LZSS stream holding the items one after the other.
 Pictures are PlayStation TIM files inside those entries and items.
+The program file holds lists of the third kind too (lists()): the fonts of the menus and of the race, and much of the small race art.
 Writes nothing: what it reads is game data and stays in memory."""
 import collections
 import hashlib
@@ -95,6 +96,26 @@ def items(entry):
         result.append(out[at:at + size])
         at += size
     return result
+
+
+def lists(program):
+    """The pictures of the packed lists that lie inside the program file, one by one. A list is layer 3 above; its place is not written
+    anywhere the reader could look, so it is found by its shape: sizes that add up to what the stream unpacks to, a TIM first."""
+    for at in range(0x800, len(program) - 16, 4):
+        count = struct.unpack_from('<I', program, at)[0]
+        head = at + 4 + 4 * count
+        if not 0 < count <= 2000 or head >= len(program) or program[head] != 0x88:     # 0x88: a literal 0x10, the mark of a TIM
+            continue
+        sizes = struct.unpack_from(f'<{count}I', program, at + 4)
+        if not all(32 <= s <= 1 << 19 for s in sizes) or sum(sizes) > 4 << 20:
+            continue
+        out = unlzss(program[head:], sum(sizes))[0]
+        if len(out) != sum(sizes):
+            continue
+        pos = 0
+        for size in sizes:
+            yield out[pos:pos + size]
+            pos += size
 
 
 def tim(blob, at):

@@ -22,7 +22,7 @@ import dualpass as d
 import wo3_archive as wo3
 from psxfile import Disc
 TINY = 11        # pictures this low stay as on the disc
-VERSION = 3      # raise it when the pictures change: the launcher then makes the pack again
+VERSION = 4      # raise it when the pictures change: the launcher then makes the pack again
 SHIPS = dict(at=0x2504c, w=32, h=224, crc=0x0690f0a8)        # in the program file: offset, 16 bit words a line, lines, CRC-32 of what the game uploads
 SHOWN = 0, 0x7FFF                                             # the palette of one bit on its own: empty, drawn
 MIXED = (0,) + tuple(i * 2 | (31 - i * 2) << 5 | (i * 7 % 32) << 10 for i in range(1, 16))      # sixteen colours that are easy to tell apart
@@ -75,7 +75,7 @@ def read(source, only, say):
         data = disc.read(lba, size)                  # the program holds a few pictures of its own, the rest are archives
         if path.endswith('SCES_028.45'):
             program = data
-        for entry in [data] if path.endswith('SCES_028.45') else wo3.entries(data):
+        for entry in [data, *wo3.lists(data)] if path.endswith('SCES_028.45') else wo3.entries(data):
             key = hashlib.sha1(entry).digest()
             if key in seen:
                 continue
