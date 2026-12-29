@@ -90,8 +90,8 @@ pad = "L1"
 action = "Rear view"
 
 [[status]]
-area = "Menus and single races on the first track"
-state = "Works, played by a script on macOS: 13 races finished in 32 minutes with HD textures on, at full speed, with no sound gap"
+area = "Menus and single races on the four open tracks"
+state = "Works, played by a script on macOS: 13 races finished in 32 minutes with HD textures on, at full speed, with no sound gap; each open track finished (vector class)"
 
 [[status]]
 area = "Memory card: settings saved, then loaded after a restart"
@@ -102,11 +102,19 @@ area = "HD textures"
 state = "Works on macOS: made by the launcher, 86.5 % of the textured draws of a race in HD; menu lettering stays as on the disc"
 
 [[status]]
-area = "Menus in French, German, Spanish and Italian"
-state = "Opened by a script on macOS; no race played in these languages"
+area = "French, German, Spanish and Italian"
+state = "Works, played by a script on macOS: one race finished in each language"
 
 [[status]]
-area = "Other tracks and modes, two players"
+area = "Time trial, challenge, tournament"
+state = "Works, played by a script on macOS: a time trial, the first race challenge and a tournament of four rounds"
+
+[[status]]
+area = "Two players, split screen"
+state = "Works, played by a script on macOS holding both controllers: one single race finished; not tried with real controllers"
+
+[[status]]
+area = "Venom and rapier classes, locked tracks, link cable"
 state = "Not tested yet"
 
 [[status]]
