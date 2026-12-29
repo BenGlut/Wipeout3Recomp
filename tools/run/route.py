@@ -187,18 +187,20 @@ elif mode == 'play':                                                 # any of th
             look(f'end{i}', 300)
             if screen() == MAIN: break
             press('CROSS')
-elif mode == 'two':                                                  # a second pad plugged in: what the menus then offer
-    put(2); main_menu(); press('CROSS')
-    for i in range(12):
+elif mode == 'two':                                                  # split screen: the menu shows it once a second pad is plugged in
+    put(2); main_menu(); down(4); press('CROSS')
+    for i in range(16):
         for _ in range(25):
             if loaded(): break
             frames(10)
         if loaded(): break
-        look(f'menu{i}', 0); press('CROSS')
+        at = screen(); look(f'menu{i}', 0); press('CROSS', after=60)
+        if screen() == at and not loaded(): look(f'menu{i}-second', 0); press('CROSS', port=2, after=60)      # player two's own choice
     else: fail('no track was loaded')
-    look('two-grid', 300); racing = screen(); put(2, 'CROSS'); put(1, 'CROSS')
-    drive(racing, screen, stall=30); put(2)
-    for i in range(5):
+    look('two-grid', 300); racing = screen(); a = hd(); f0, t0 = frame(), time.time(); put(2, 'CROSS'); put(1, 'CROSS')
+    sections = drive(racing, screen, stall=60); put(2)                # the pilot steers player one; player two only holds the thrust
+    say(f'two players: {sections} sections, {(frame() - f0) / (time.time() - t0):.1f} VBlanks a second'); tell('two', a, hd())
+    for i in range(8):
         look(f'two-result{i}', 300)
         if screen() == MAIN: break
         press('CROSS')

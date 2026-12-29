@@ -67,6 +67,10 @@
 - Seen once, not explained: on the points screen after the last round, the replay camera close behind the ship shows the exhaust as a flat
   opaque grey 12-sided shape (picture `remote/tourn/tracks/3-0/shots/107-end1.png`). To compare with the disc's own game before calling it
   a renderer fault.
+- Same day, two players, JARVIS: `route.py two`. With a second pad plugged in the main menu gains "two player game" (single race,
+  eliminator, tournament). One single race on Porto Kora, vector, split screen drawn in HD (86.0 %), player one 1st in 1:40.24, player two
+  (thrust only, never steered) destroyed; 49.7 VBlanks a second, 0 unknown code, 0 sound gaps. Eliminator, the two-player tournament,
+  two real controllers and the link cable are not tried.
 - Between two tournament races the game loads the next grid by itself once Cross went through the points, and its checkpoint clock runs:
   `pilot.next_grid` must return at once. There the ship only creeps (the presses are taps of thrust); an eliminated ship, or a loading
   screen, does not move at all. A first run that waited too long there timed out rounds 2 and 4: the route's fault again.

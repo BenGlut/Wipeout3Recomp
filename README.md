@@ -87,7 +87,7 @@
 | <img src="docs/readme/i-adds.svg" width="24" height="24" alt=""> | **HD textures** | Made from your disc and turned on in the launcher; 86.5 % of the textured draws of a race are in HD ([more](#hd-textures)) |
 | <img src="docs/readme/i-adds.svg" width="24" height="24" alt=""> | **Memory card** | Settings changed, saved, and found again after a restart |
 | <img src="docs/readme/i-region.svg" width="24" height="24" alt=""> | **Languages** | A race was finished in each of the five: English, French, German, Spanish and Italian |
-| <img src="docs/readme/i-systems.svg" width="24" height="24" alt=""> | **Two players** | The split screen is not tested yet |
+| <img src="docs/readme/i-systems.svg" width="24" height="24" alt=""> | **Two players** | A split screen race was finished, the script holding both controllers; the game offers *two player game* once a second controller is plugged in. Not tried with two real controllers, nor the link cable for four |
 | <img src="docs/readme/i-disc.svg" width="24" height="24" alt=""> | **BIOS** | None to find: the free OpenBIOS is built in |
 
 On Linux: installed from the kit on a fresh Ubuntu 24.04 (x86-64) with the packages below; the game starts. Speed, sound and a graphics card were not

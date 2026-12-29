@@ -110,7 +110,11 @@ area = "Time trial, challenge, tournament"
 state = "Works, played by a script on macOS: a time trial, the first race challenge and a tournament of four rounds"
 
 [[status]]
-area = "Venom and rapier classes, locked tracks, two players"
+area = "Two players, split screen"
+state = "Works, played by a script on macOS holding both controllers: one single race finished; not tried with real controllers"
+
+[[status]]
+area = "Venom and rapier classes, locked tracks, link cable"
 state = "Not tested yet"
 
 [[status]]
