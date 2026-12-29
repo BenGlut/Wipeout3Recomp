@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""film.py <folder>: 30 seconds of the first race from just after the countdown, twice from the same save state with the same buttons:
+"""film.py <folder>: 30 seconds of the first race from the start, among the other ships, twice from the same save state with the same buttons:
 with the HD textures and no dithering (hd/f0000.png and up, sound.wav), and as on the console, without the textures and with its
 dithering (original/f0000.png and up); four of the pictures again in stills/ and take.txt. The pilot steers the first play picture by
 picture; the second repeats its buttons and must put the ship at the same place at every picture. Start it with
@@ -22,11 +22,20 @@ reach('main', lambda: screen() == 3, limit=240); frames(150)
 for name, want in (('league', 43), ('class', 4), ('track', 5)):
     press('CROSS'); frames(200)
     if screen() != want: fail(f'not on the {name} screen: {screen()}')
-press('CROSS'); frames(200); press('CROSS'); frames(1000)
-grid = position(); put(1, 'CROSS'); end = time.time() + 60          # the thrust through the countdown, until the ship has left the grid
-while math.dist(position(), grid) < 300:
+press('CROSS'); frames(200); press('CROSS'); frames(100)
+put(1, 'CROSS'); end = time.time() + 120                           # the thrust from the loading on: the start beside the other ships
+last = position(); grid = None; calm = 0
+while True:                                                        # the ship stands still on the grid, then leaves it for good
     if time.time() > end: fail('the race never started')
-    frames(5)
+    frames(5); here = position(); moved = math.dist(here, last); last = here
+    if moved > 3000: grid = None; calm = 0                         # the track was just loaded
+    elif moved < 30:
+        calm += 1
+        if calm >= 10 and any(here): grid = here
+    else:
+        calm = 0
+        if grid and math.dist(here, grid) > 300: break
+say('the start')
 
 
 def state(op):
@@ -112,13 +121,13 @@ os.remove(f'{OUT}/one.wav')
 for n in STILLS:
     for side in ('hd', 'original'): shutil.copy(f'{OUT}/{side}/f{n:04d}.png', f'{OUT}/stills/{side}-f{n:04d}.png')
 open(f'{OUT}/take.txt', 'w').write(f'''Wipeout 3 Special Edition (Europe) on macOS
-pictures: {NEED} with the HD textures (hd/) and {NEED} with the original ones (off/), 50 a second, taken at {w}x{h}, internal resolution {IR or "native"}
+pictures: {NEED} with the HD textures (hd/) and {NEED} with the original ones (original/), 50 a second, taken at {w}x{h}, internal resolution {IR or "native"}
 the same race: same save state, same buttons; the ship is at most {far:.0f} units from its place in the other play at the same picture
 HD share of the draws: {with_hd:.0%} in the HD play, {without:.0%} in the other
 dithering: off in the HD play; the console's own ("on") in the other
 sound: 44100 Hz stereo, {(last - first) / 44100:.2f} s, of the HD play; {holes} hundredths of a second are pure silence
 stills/ holds pictures {", ".join(f"f{n:04d}" for n in STILLS)} of both plays
-a single race on the first track, from just after the countdown; steered by a script that reads the ship's place in the memory, not by a person
+a single race on the first track, from the start, among the other ships; steered by a script that reads the ship's place in the memory, not by a person
 unknown dispatches: {miss}
 ''')
 print(open(f'{OUT}/take.txt').read())
