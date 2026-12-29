@@ -10,8 +10,8 @@ Files read by psxrecomp: Hashes.ini + wo3-texture-replacements/TTTTTTTT-*.png, T
   T-index.png     red = palette index: one picture follows every palette. Pass 1 only.
   T-PPPPPPPP.png  colours, for one palette (P = CRC-32 of the palette). It wins over T-index.
 
-What it reads: every TIM picture inside every .PB and .PBP archive of the disc (wo3_archive.py) and inside the game's program. Counted in the
-running game (tools/run/route.py hd): the four fonts of the menus stay as on the disc, the game builds them while it starts.
+What it reads: every TIM picture inside every .PB and .PBP archive of the disc and inside the game's program, loose or in the compressed lists
+it holds (wo3_archive.py): the lettering of the menus and of the race is there. Pictures TINY dots high or less stay as on the disc.
 
 The shadows the ships throw on the track (SHIPS) lie in the program without a picture header: one sheet of 128 x 224 dots, two pictures one above the
 other, and four of each in the four bits of a dot; the palette of a team shows one bit. Both passes are made bit by bit, and the sheet's index picture

@@ -11,11 +11,10 @@
 - `mods/plugins/wo3_hd_textures.cpp` runs `tools/assets/wo3_hdpack.py` from the launcher; the pack goes to
   `mods/texture-packs/SCES-02845-dualpass`. Counts: `docs/hd-coverage.json` (route.py `hd` and `lang-xx`).
 - Pictures 11 dots high or less stay as on the disc: both passes break the menu labels (`docs/hd/passes.jpg`).
-- The menu fonts are not on the disc as pictures. They are four sheets that the game uploads (CRC 4cb2ec4e 256x56, d20dee94 256x36, 75f5e38b
-  256x56, 3dc173e1 256x8, at x = 576 of video memory; 75f5e38b and 3dc173e1 are also the lettering of the race display). Not found in any file,
-  archive entry or the program, whole or by rows, at 1, 2 or 4 bits a dot; no instruction of the program holds their place as a number. The
-  routine that builds them was not found in the three hours given (2026-12-29), so they stay as on the disc. Next step: a debug build whose upload
-  history keeps only the uploads at x = 576 (the 128 first ones are the intro film), then a write trace on the source of those uploads.
+- The lettering of the menus and of the race (four places of video memory at x = 576; CRC 75f5e38b is the race display's) lies compressed
+  inside the program, as 29 lists of TIM pictures (layer 3 of the archives; `wo3_archive.lists()`), with menu labels, ship pictures and small
+  race art. Found with a write trace from boot (`wtrace_range`) on the picture in memory: the game unpacks it with its LZSS routine at
+  0x80115B1C. Uploads are not seen by `a0_history` (it keeps the first 128, the intro film).
 - The shadows the ships throw on the track (16 semi-transparent quads under a ship in the race frame looked at) are in the program at 0x2504c, without a picture header: 128 x 224 dots (CRC 0690f0a8), two pictures one
   above the other, four of each in the four bits of a dot. The palette of a team shows one bit. `wo3_hdpack.py` makes both passes bit by bit and
   writes one index picture, which follows every palette.
