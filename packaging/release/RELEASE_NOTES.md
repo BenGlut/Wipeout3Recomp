@@ -22,7 +22,7 @@ code, picture, sound or BIOS of Sony is in it.
 
 | Tested | macOS (Apple Silicon) | Windows | Linux |
 |---|---|---|---|
-| Kit set up from a disc | yes, on a Mac mini M6 | not tested | yes, on Ubuntu 24.04: the game starts |
+| Kit set up from a disc | yes, on Mac minis M6 and M4 | 0.1.0 only, on a Windows 11 PC: built, the start of a race driven; speed and sound not measured | yes, on Ubuntu 24.04: the game starts |
 | 13 races on the first track, one after the other for 32 minutes with HD textures on, full speed, no sound gap | yes | not tested | not tested |
 | Settings saved, then found again after a restart | yes | not tested | not tested |
 | HD textures made by the launcher, menus in five languages and a race | yes | not tested | not tested |
