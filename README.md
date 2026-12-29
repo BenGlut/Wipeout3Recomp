@@ -189,7 +189,7 @@ Vulkan or Metal; without one, the first pass is used alone. The AI program stays
 
 Good to know:
 
-- In the races measured, on the four open tracks, 84 to 90 % of the textured draws are in HD.
+- In the races measured, on the four open tracks, 84 to 88 % of the textured draws are in HD.
 - With HD on, 13 races in a row, 32 minutes, kept the original speed with no sound gap (Mac mini M4, at four times the
   console's resolution).
 - **The menus look almost as before.** Their large letters are built by the game while it starts and are drawn as on the disc, and
