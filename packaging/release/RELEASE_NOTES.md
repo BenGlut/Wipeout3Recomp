@@ -7,7 +7,8 @@ no person yet.
   The launcher makes the pack again at the first Play.
 - The small lettering stays as on the disc: HD made it harder to read.
 - A finer dithering by default: no grid of dots over the HD textures, no steps of colour in the sky.
-- HD textures stay on after a restart and a loaded save state.
+- HD textures stay on after a restart and a loaded save state. A save state made with 0.2.0 loads too, and shows the disc's textures until the
+  next loading screen.
 - Unzipped over an older folder, the new version asks for **Generate & rebuild**; settings and saves are kept.
 
 **What is in it**
@@ -25,7 +26,7 @@ code, picture, sound or BIOS of Sony is in it.
 
 | Tested | macOS (Apple Silicon) | Windows | Linux |
 |---|---|---|---|
-| Kit set up from a disc | yes, on Mac minis M6 and M4 | 0.1.0 only, on a Windows 11 PC: built, the start of a race driven; speed and sound not measured | yes, on Ubuntu 24.04: the game starts |
+| Kit set up from a disc | yes, on Mac minis M6 and M4 | 0.1.0 only, on a Windows 11 PC: built, the start of a race driven; speed and sound not measured | 0.1.0 only, on Ubuntu 24.04: the game starts |
 | 13 races on the first track, one after the other for 32 minutes with HD textures on, full speed, no sound gap | yes | not tested | not tested |
 | Settings saved, then found again after a restart | yes | not tested | not tested |
 | HD textures made by the launcher, menus in five languages and a race | yes | not tested | not tested |
