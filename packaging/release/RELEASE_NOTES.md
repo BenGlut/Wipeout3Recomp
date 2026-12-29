@@ -1,11 +1,14 @@
 Wipeout 3 Special Edition (Europe, SCES-02845) as a native program, built on your computer from your own disc. A script played it on macOS,
 no person yet.
 
-**New in 0.2.0**
+**New in 0.3.0**
 
-- HD textures: the shadows that the ships throw on the track are now in HD too, both passes. The launcher makes the pack again at the first Play.
+- HD textures: the big lettering of the menus and of the race (time, position, laps, results) is now in HD, with the ship pictures of the menus.
+  The launcher makes the pack again at the first Play.
+- The small lettering stays as on the disc: HD made it harder to read.
+- A finer dithering by default: no grid of dots over the HD textures, no steps of colour in the sky.
+- HD textures stay on after a restart and a loaded save state.
 - Unzipped over an older folder, the new version asks for **Generate & rebuild**; settings and saves are kept.
-- With HD textures on, a save state made before the update shows the disc's own textures until the next track loads.
 
 **What is in it**
 

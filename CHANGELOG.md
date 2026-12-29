@@ -2,6 +2,16 @@
 
 Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the player, PATCH for corrections only.
 
+## 0.3.0
+
+- HD textures: the big lettering of the menus and of the race display (time, position, laps, results) is now in HD, with the ship pictures of
+  the menus and more of the small race art. They lie compressed inside the game's program, which the pack now reads. The launcher makes the pack
+  again at the first Play after the update.
+- The small lettering (the help line of the menus, the ship's data sheet) stays as on the disc: HD made it harder to read.
+- Video: a finer dithering by default. No grid of dots over the HD textures, no steps of colour in the sky and on the road. The choice stays in
+  Settings, Display, Dithering.
+- HD textures stay on after a restart and a loaded save state (newer version of the engine).
+
 ## 0.2.0
 
 - HD textures: the shadows that the ships throw on the track are in HD, both passes, with smooth outlines. The launcher makes the pack again at

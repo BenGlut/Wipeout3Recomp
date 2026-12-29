@@ -72,8 +72,8 @@
 
 | | | |
 |:---:|:---:|:---:|
-| <img src="docs/screenshots/menu.jpg" alt="The main menu: single race, time trial, challenge, tournament"> | <img src="docs/screenshots/team.jpg" alt="The choice of the team, with the ship of Feisar"> | <img src="docs/screenshots/race1.jpg" alt="A race: a crane above the track"> |
-| <img src="docs/screenshots/race2.jpg" alt="A race: a long turn beside palm trees"> | <img src="docs/screenshots/race3.jpg" alt="A race: across a steel bridge"> | <img src="docs/screenshots/race4.jpg" alt="A race: in a blue tunnel"> |
+| <img src="docs/screenshots/menu.jpg" alt="The main menu: single race, time trial, challenge, tournament"> | <img src="docs/screenshots/team.jpg" alt="The choice of the team, with the ship of Feisar"> | <img src="docs/screenshots/race1.jpg" alt="A race: a freight train and a banner over the track"> |
+| <img src="docs/screenshots/race2.jpg" alt="A race: palm trees at dusk"> | <img src="docs/screenshots/race3.jpg" alt="A race: past a lighthouse"> | <img src="docs/screenshots/race4.jpg" alt="A race: cranes and a billboard beside the track"> |
 
 <p align="center"><sub>Pictures from this port, drawn at four times the console's resolution, with the HD textures on.</sub></p>
 
@@ -84,7 +84,7 @@
 | <img src="docs/readme/i-played.svg" width="24" height="24" alt=""> | **Races** | Single races on the four tracks open from the start (vector class), a time trial, the first race challenge and a tournament of four rounds, each run to its result; 13 single races in a row on the first track for 32 minutes. Venom, rapier and the locked tracks are not tested yet |
 | <img src="docs/readme/i-speed.svg" width="24" height="24" alt=""> | **Speed** | The original speed of the European disc, measured during these 32 minutes |
 | <img src="docs/readme/start.svg" width="24" height="24" alt=""> | **Sound** | Music from the disc's own tracks, and the sounds of the race; no gap in the 32 minutes |
-| <img src="docs/readme/i-adds.svg" width="24" height="24" alt=""> | **HD textures** | Made from your disc and turned on in the launcher; 91 % of the textured draws of a race on the first track are in HD ([more](#hd-textures)) |
+| <img src="docs/readme/i-adds.svg" width="24" height="24" alt=""> | **HD textures** | Made from your disc and turned on in the launcher; 94 % of the textured draws of a race on the first track are in HD, the lettering of the race included ([more](#hd-textures)) |
 | <img src="docs/readme/i-adds.svg" width="24" height="24" alt=""> | **Memory card** | Settings changed, saved, and found again after a restart |
 | <img src="docs/readme/i-region.svg" width="24" height="24" alt=""> | **Languages** | A race was finished in each of the five: English, French, German, Spanish and Italian |
 | <img src="docs/readme/i-systems.svg" width="24" height="24" alt=""> | **Two players** | A split screen race was finished, the script holding both controllers; the game offers *two player game* once a second controller is plugged in. Not tried with two real controllers, nor the link cable for four |
@@ -181,7 +181,7 @@ none is in the kit.
 
 1. In the launcher, open **MODS** and turn on **HD Textures (from your disc)**. It is off by default.
 2. Click **▶ PLAY**. The first time, wait for the progress bar: about two minutes on a Mac mini M4 that already has the AI
-   program, longer the first time on your computer. The pictures take about 200 MB of disk.
+   program, longer the first time on your computer. The pictures take about 230 MB of disk.
 
 Two passes make them, our **DualPass HD** method. The first rounds the outlines. The second is an AI, [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN):
 the launcher downloads it once from its own page (about 50 MB) and runs it on your computer. It needs a graphics card with
@@ -189,13 +189,13 @@ Vulkan or Metal; without one, the first pass is used alone. The AI program stays
 
 Good to know:
 
-- In the races measured, on the four open tracks, 84 to 91 % of the textured draws are in HD.
+- In a race on the first track, 94 % of the textured draws are in HD.
 - The shadows that the ships throw on the track are in HD too, with smooth outlines.
-- With HD on, 13 races in a row, 32 minutes, kept the original speed with no sound gap (Mac mini M4, at four times the
-  console's resolution).
-- **The menus look almost as before.** Their letters are built by the game while it starts and are drawn as on the disc, and so
-  is the lettering of the race display. So are the small labels, which both passes made hard to read, a few small gauges and
-  marks of the race display, and the films.
+- With HD on, 13 races in a row, 32 minutes, kept the original speed with no sound gap (measured with version 0.1.0, on a Mac
+  mini M4, at four times the console's resolution).
+- The big lettering of the menus and of the race (time, position, laps, results) and the ship pictures of the menus are in HD.
+- The small lettering (the help line of the menus, the ship's data sheet) and the small labels stay as on the disc: both passes made them
+  harder to read. So do a few small gauges and marks of the race display, and the films.
 
 ## Troubleshooting
 
