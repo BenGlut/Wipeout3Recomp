@@ -12,7 +12,7 @@ play <game> <track>: game 0 single race, 1 time trial, 2 challenge, 3 tournament
 Stanza Inter. Cross screen by screen until a ship is on a track, then the pilot for LAPS (2) laps, then the result screens.
 A tournament goes on to the next grid, RACES (4) races in all.
 manual: ask for the load by hand.  capture: copies of the memory during a race, in logs/ram."""
-import os, sys, time
+import json, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from steps import *
 from pilot import SHIP, drive, next_grid, position, restart
@@ -289,6 +289,21 @@ elif mode == 'hdmiss':                                               # the draws
             d = os.path.join(W, 'logs', 'hdm'); os.makedirs(d, exist_ok=True)
             open(f'{d}/{key[0]}-{w}x{h}.bin', 'wb').write(data)
         shot(f'miss-{name}')
+        keep(name, f)
+    def keep(name, f):
+        """The picture's drawing commands, the whole video memory and the upload under each sampled texel, to study them away from the game."""
+        d = os.path.join(W, 'logs', 'hdm'); os.makedirs(d, exist_ok=True)
+        entries = call('gpu_frame_dump', frame=f - 2, count=20000)['entries']
+        texels = {f'{x},{y}': upload(x, y) for x, y, depth in textured(entries)}
+        with open(f'{d}/{name}.json', 'w') as out: json.dump(dict(entries=entries, texels=texels), out)
+        vram = bytearray(1024 * 512 * 2)
+        for y in range(0, 512, 128):
+            for x in range(0, 1024, 128):
+                words = bytes.fromhex(call('vram_peek', x=x, y=y, w=128, h=128)['hex'])
+                for row in range(128):                             # the words come most significant byte first
+                    part = bytearray(words[row * 256:(row + 1) * 256]); part[0::2], part[1::2] = part[1::2], part[0::2]
+                    at_ = (y + row) * 2048 + x * 2; vram[at_:at_ + 256] = part
+        with open(f'{d}/{name}.vram', 'wb') as out: out.write(vram)
     main_menu(); miss('main'); press('CROSS'); frames(200); press('CROSS'); frames(200); miss('class')
     press('CROSS'); frames(200); press('CROSS'); frames(200); press('CROSS'); frames(900); put(1, 'CROSS'); racing = screen()
     drive(racing, screen, limit=15); put(1, 'CROSS'); miss('race')
