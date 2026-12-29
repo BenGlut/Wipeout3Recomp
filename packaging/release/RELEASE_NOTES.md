@@ -5,6 +5,7 @@ no person yet.
 
 - HD textures: the shadows that the ships throw on the track are now in HD too, both passes. The launcher makes the pack again at the first Play.
 - Unzipped over an older folder, the new version asks for **Generate & rebuild**; settings and saves are kept.
+- With HD textures on, a save state made before the update shows the disc's own textures until the next track loads.
 
 **What is in it**
 

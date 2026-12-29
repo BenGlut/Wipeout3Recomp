@@ -93,6 +93,15 @@
 - Seen on a Mac mini (2026-12-28): opponents, music volume, sound mode and widescreen correction changed, saved, and all four found again
   after a restart.
 
+## 0.2.0 over 0.1.0 (a Mac mini M4, 2026-12-29, kit of 5cfcf59)
+
+- 0.1.0 set up from its zip (104 s), played with HD: a changed game, audio and video setup saved on the card, then a race kept in a save state.
+  The 0.2.0 zip unzipped over that folder: the program asks for **Generate & rebuild**, 88 s. Settings and card found again, the save state loads
+  and runs on; the launcher makes the pack again (version 3). After that old state the screen shows the disc's textures until the next load (the
+  engine says so: "HD texture residency not restored").
+- 6.4 minutes of races with HD at 4x: 49.74 VBlanks a second, the computer's sound device (volume 0) took all the sound (1.000 of the time),
+  0 sound gaps, 0 unknown code, 89 to 91 % of the draws in HD, 746 MB at most.
+
 ## The macOS kit, as a player (BB8, 2026-12-28, kit of 6b484aff, framework 042dc5e4)
 
 - Set up from the zip (SHA-256 575eb08d…) in 133 s. HD on: PLAY made the pack; 6,895 files under `mods/`.
