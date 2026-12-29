@@ -108,7 +108,8 @@
 - 32 minutes with HD at 4x, 13 races of 2 laps: 49.75 VBlanks a second, 0 sound gaps on the computer's own sound device
   (CoreAudio, volume 0; it took all the sound, 1.000 of the time), 0 unknown code, 86 to 87 % of the draws in HD, 713 MB at most.
   The 13th race was won: the game offered Mega Mall, which loaded (not raced).
-- The sky's fine grid of dots is the console's dithering; the launcher's Dithering setting turns it off.
+- The sky's fine grid of dots is the console's dithering. Since 0.3.0 game.toml sets `dithering = "fine"`: on three places of a race at 4x
+  (tools/run/dither.py) the console's grid covers the textures, "off" leaves steps of colour in the sky and on the road, "fine" has neither.
 
 ## The macOS kit, first version (SKYNET, 2026-12-28, kit of d2f1516e)
 

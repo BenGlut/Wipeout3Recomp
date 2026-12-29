@@ -221,10 +221,11 @@ press Enter.
 </details>
 
 <details>
-<summary><b>A fine grid of dots in the sky</b></summary>
+<summary><b>A fine grain, or steps of colour in the sky</b></summary>
 
-It is the console's own dithering, seen larger at a high resolution. In the launcher, open **Settings**, then **Display**, and set
-**Dithering** to off.
+The console hides the steps between two shades with a grid of dots. By default this port uses a finer one that does not cover the HD
+textures. In the launcher, open **Settings**, then **Display**: **Dithering** can be set to the console's own grid, or off (no grain,
+but the steps of colour show).
 </details>
 
 <details>
