@@ -11,14 +11,48 @@ Files read by psxrecomp: Hashes.ini + wo3-texture-replacements/TTTTTTTT-*.png, T
   T-PPPPPPPP.png  colours, for one palette (P = CRC-32 of the palette). It wins over T-index.
 
 What it reads: every TIM picture inside every .PB and .PBP archive of the disc (wo3_archive.py) and inside the game's program. Counted in the
-running game (tools/run/route.py hd): the four fonts of the menus stay as on the disc, the game builds them while it starts."""
+running game (tools/run/route.py hd): the four fonts of the menus stay as on the disc, the game builds them while it starts.
+
+The ship pictures (SHIPS) of the race display lie in the program without a picture header: one sheet of 128 x 224 dots, two pictures one above the
+other, and four of each in the four bits of a dot; the palette of a team shows one bit. Both passes are made bit by bit, and the sheet's index picture
+puts the four bits together again: it follows every palette."""
 import hashlib, os, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dualpass as d
 import wo3_archive as wo3
 from psxfile import Disc
 TINY = 11        # pictures this low stay as on the disc
-VERSION = 2      # raise it when the pictures change: the launcher then makes the pack again
+VERSION = 3      # raise it when the pictures change: the launcher then makes the pack again
+SHIPS = dict(at=0x2504c, w=32, h=224, crc=0x0690f0a8)        # in the program file: offset, 16 bit words a line, lines, CRC-32 of what the game uploads
+SHOWN = 0, 0x7FFF                                             # the palette of one bit on its own: empty, drawn
+MIXED = (0,) + tuple(i * 2 | (31 - i * 2) << 5 | (i * 7 % 32) << 10 for i in range(1, 16))      # sixteen colours that are easy to tell apart
+
+
+def ships(program, arts, sheets):
+    """the ship pictures of the race display: one art for each of the four bits, and one for all of them together, which ships_blend() fills"""
+    block = program[SHIPS['at']:SHIPS['at'] + SHIPS['w'] * 2 * SHIPS['h']]
+    if zlib.crc32(block) != SHIPS['crc']:
+        raise ValueError('the program of this disc does not hold the ship pictures where expected')
+    w, h = SHIPS['w'] * 4, SHIPS['h']
+    px = tuple((byte >> shift) & 15 for byte in block for shift in (0, 4))
+    for bit in range(4):
+        arts.append(d.Art(w, h, tuple(v >> bit & 1 for v in px), SHOWN, follow=1, more=('ship bit', bit)))
+    arts.append(d.Art(w, h, px, MIXED, follow=1, more=('ships',)))
+    sheets[SHIPS['crc']] = dict(w=SHIPS['w'], h=h, data=block, put={}, index=(0, {(0, 0, w, h): len(arts) - 1}))
+
+
+def ships_blend(arts, hd, say, pool, p0, p1):
+    """put the four bits of the second pass together; if one of them came back damaged, the sheet keeps its first pass"""
+    kind = lambda k, name: isinstance(arts[k].more, tuple) and arts[k].more[0] == name
+    bits = {arts[k].more[1]: hd[k] for k in hd if kind(k, 'ship bit')}
+    whole = next((k for k in hd if kind(k, 'ships')), None)
+    if whole is None:
+        return
+    if len(bits) != 4 or not all(bits.values()):
+        hd[whole] = None
+        return
+    planes = [bits[b].rows() for b in range(4)]
+    hd[whole] = d.Kept(arts[whole], [bytes(a | b << 1 | c << 2 | e << 3 for a, b, c, e in zip(*lines)) for lines in zip(*planes)])
 
 
 def track1(source):
@@ -36,9 +70,11 @@ def read(source, only, say):
     files = [f for f in disc.files() if f[0].endswith(('.PB', '.PBP', 'SCES_028.45')) and (not only or any(f[0].endswith(o) for o in only.split(',')))]
     if not files:
         raise ValueError('this disc has no Wipeout 3 archive')
-    arts, known, sheets, seen = [], {}, {}, set()
+    arts, known, sheets, seen, program = [], {}, {}, set(), None
     for path, lba, size, _ in files:
         data = disc.read(lba, size)                  # the program holds a few pictures of its own, the rest are archives
+        if path.endswith('SCES_028.45'):
+            program = data
         for entry in [data] if path.endswith('SCES_028.45') else wo3.entries(data):
             key = hashlib.sha1(entry).digest()
             if key in seen:
@@ -68,10 +104,12 @@ def read(source, only, say):
     for sheet in sheets.values():
         (mode, _), put = next(iter(sheet['put'].items()))
         sheet['index'] = (mode, put)
+    if program is not None:
+        ships(program, arts, sheets)
     return arts, sheets
 
 
-TOOL = d.Tool('Wipeout 3 Special Edition', 'wo3_hdpack.py', VERSION, 'wo3-texture-replacements', read, __doc__,
+TOOL = d.Tool('Wipeout 3 Special Edition', 'wo3_hdpack.py', VERSION, 'wo3-texture-replacements', read, __doc__, blend=ships_blend,
               only=('--parts', 'only these archives, for a test: TRACKS01.PBP,NFE.PB'))
 if __name__ == '__main__':
     d.run(TOOL)
