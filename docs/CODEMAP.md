@@ -29,6 +29,9 @@ Version 0.3.0. psxrecomp c0a9650db6; recomp-ui c40e9d59d1
 - `kit-smoke-windows.yml`: Smoke test of a Windows kit (published, or from a Setup kit run) on a clean Windows runner, without a disc.
 - `setup-kit.yml`: Self-compile kits (setup host, no game code) for Linux, Windows and macOS.
 
+## docs/functions
+- `README.md`: Functions of the game
+
 ## mods/plugins
 - `wo3_hd_textures.cpp`: HD Textures (from your disc): before the game starts, make the texture pack with tools/assets/wo3_hdpack.py from the disc the player selected, then ...
 
